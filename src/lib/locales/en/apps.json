@@ -6,12 +6,12 @@
         "delContact": "Are you sure you want to delete {{name}} and all their addresses?",
         "selectContact": "Select from {{name}}",
         "addContactAdress": "Add new address for contact",
-        "contactName": "Contact Name",
+        "contactName": "Contact name",
         "addresses": "Addresses",
         "noAddrContact": "No addresses for this contact.",
         "addAddr": "Add Address",
         "addNewAddr": "Add new address",
-        "newAddr": "New Address" ,
+        "newAddr": "New Address",
         "addrType": "Address Type",
         "delCont": "Delete Contact",
         "save": "Save as",
@@ -20,17 +20,82 @@
         "address": "Address",
         "lowAddress": "address",
         "lowAddresses": "addresses",
-        "scanQR": "Scan QR Code",
+        "scanQR": "Scan QR code",
         "addContAddr": "Add Contact Address",
         "addAcc": "Add Account",
         "scanAddr": "Scan address",
         "selAddr": "Select Address",
         "emptyMess": "No saved accounts yet. Add your addresses to easily access them later.",
         "emptyContMess": "No contacts yet. Add contact addresses to send funds quickly.",
-        "addNewAcc": "Add New Account", 
-        "addNewCont": "Add New Contact"
+        "addNewAcc": "Add New Account",
+        "addNewCont": "Add New Contact",
+        "searchAll": "Search accounts and contacts",
+        "searchContacts": "Search contacts",
+        "recent": "Recent",
+        "myAccounts": "My accounts",
+        "contacts": "Contacts",
+        "accountsCount_one": "{{count}} account",
+        "accountsCount_other": "{{count}} accounts",
+        "contactsCount_one": "{{count}} contact",
+        "contactsCount_other": "{{count}} contacts",
+        "walletsCount_one": "{{count}} wallet",
+        "walletsCount_other": "{{count}} wallets",
+        "bankCount_one": "{{count}} bank account",
+        "bankCount_other": "{{count}} bank accounts",
+        "myAddresses": "My addresses",
+        "noResults": "No matching accounts or contacts.",
+        "addWhat": "What do you want to add?",
+        "personalAccount": "Personal account",
+        "personalAccountDesc": "One of your own wallets or bank accounts",
+        "contactDesc": "Someone you send money to",
+        "scanDesc": "Add an address from a QR code",
+        "scanUnknown": "That QR code doesn't contain an address we recognise.",
+        "newContact": "New Contact",
+        "newAccount": "New Account",
+        "contactNamePh": "Insert contact name",
+        "accountN": "Account {{n}}",
+        "accountType": "Account type",
+        "types": {
+            "bitcoin": "Bitcoin",
+            "ark": "Arkade",
+            "ethereum": "Ethereum",
+            "polygon": "Polygon",
+            "bank": "Bank account"
+        },
+        "typeAddress": "{{type}} address",
+        "walletName": "Wallet name",
+        "walletNamePh": "e.g. Main wallet",
+        "addressPh": "Insert address",
+        "holder": "Account holder",
+        "holderPh": "Insert account holder",
+        "holderAddress": "Address",
+        "holderAddressPh": "Insert the holder's address",
+        "iban": "IBAN",
+        "ibanPh": "Insert IBAN",
+        "bic": "BIC / SWIFT",
+        "bicPh": "Insert BIC / SWIFT",
+        "bankName": "Bank name",
+        "bankNamePh": "Insert bank name",
+        "addWalletOrBank": "+ Add wallet or bank account",
+        "addAnother": "+ Add another account",
+        "saveContact": "Save contact",
+        "savePersonal": "Save personal account",
+        "saveBank": "Save bank account",
+        "deleteAccount": "Delete account",
+        "deleteContact": "Delete contact",
+        "delAccConf": "Are you sure you want to delete this bank account?",
+        "wallets": "Wallets",
+        "bankAccounts": "Bank accounts",
+        "bankAccount": "Bank Account",
+        "personalBank": "Personal bank account",
+        "contactBank": "Bank account",
+        "contactExists": "A contact called {{name}} already exists.",
+        "notFound": "This account no longer exists.",
+        "errHolder": "Please enter the account holder",
+        "errIban": "Please enter a valid IBAN",
+        "errBic": "Please enter a valid BIC / SWIFT code"
     },
-    "assets":{
+    "assets": {
         "burning": "Burning...",
         "confBurn": "Confirm Burn",
         "amountBurn": "You are about to burn {{amount}} {{id}}. This action is irreversible.",
@@ -52,7 +117,7 @@
         "mint": "Mint",
         "mintAss": "Mint Asset",
         "arkMint": "Arkade Mint",
-        "arkMintDis":"Arkade Mint is disabled.",
+        "arkMintDis": "Arkade Mint is disabled.",
         "enableView": "Enable it to view your assets.",
         "mintingContAss": "Minting control asset...",
         "mintingAss": "Minting asset...",
@@ -70,8 +135,8 @@
         "amStar": "Amount *",
         "iconUrl": "Icon URL",
         "controlAss": "Control Asset",
-        "none": "None", 
-        "existing": "Existing", 
+        "none": "None",
+        "existing": "Existing",
         "new": "New",
         "selectWallet": "Select from wallet...",
         "assetCreate": "Asset Created",
@@ -143,11 +208,30 @@
     },
     "giftCards": {
         "giftCards": "Gift Cards",
-        "buy": "Buy a new gift card",
-        "redeem": "Redeem gift card"
+        "buy": "Buy gift card",
+        "redeem": "Redeem gift card",
+        "title": "Gift Card",
+        "introTitle": "Give crypto as a gift",
+        "introText": "Buy a gift card in euro and send it by email. The recipient redeems it in their Chimera wallet, in the asset they prefer.",
+        "buyTitle": "Buy Gift Cards",
+        "redeemTitle": "Redeem Gift Card",
+        "redeemCode": "Redeem code",
+        "redeemCodePlaceholder": "Insert redeem code here",
+        "receive": "Receive",
+        "confirm": "Confirm",
+        "notActive": "Not yet active — awaiting purchase payment",
+        "alreadyRedeemed": "Already redeemed",
+        "ready": "Ready to redeem",
+        "redeeming": "Redeeming...",
+        "redeemToWallet": "Redeem to my wallet",
+        "currency": "Currency",
+        "recipientEmail": "Recipient email",
+        "recipientEmailPlaceholder": "Insert recipient email",
+        "deliveryInfo": "The gift card code is sent to the recipient by email once your payment is confirmed.",
+        "creatingOrder": "Creating order..."
     },
     "lendasat": {
-       "lendasat": "Lendasat"
+        "lendasat": "Lendasat"
     },
     "referral": {
         "referral": "Referral",
@@ -157,17 +241,28 @@
         "rewardBal": "Your Reward Balance",
         "rewardClaim": "Reward claimed successfully!",
         "minReq": "Minimum {{min}} CHF required to claim",
-        "referralLink": "Your Referral Link",
+        "referralLink": "Your referral link",
         "tapLink": "Tap the link above to copy",
         "refresh": "Refresh",
         "claim": "Claim Reward",
         "infoSlides": [
-      {
-        "title": "What is the Referral Program?",
-        "description":
-          "You're at the centre, and the rewards are endless!\n\nEarn 20% of all fees from every friend who signs up with your link—forever.\nNo caps, no limits, no expiration; just continuous rewards. The more you share, the more you earn. Ready?\n\nCopy your link, spread the word, and let the rewards roll in!",
-        "image": "/rocket.png"
-      }]
+            {
+                "title": "What is the Referral Program?",
+                "description": "You're at the centre, and the rewards are endless!\n\nEarn 20% of all fees from every friend who signs up with your link—forever.\nNo caps, no limits, no expiration; just continuous rewards. The more you share, the more you earn. Ready?\n\nCopy your link, spread the word, and let the rewards roll in!",
+                "image": "/rocket.png"
+            }
+        ],
+        "title": "Referral Program",
+        "howItWorks": "How it works",
+        "introTitle": "Invite friends, earn forever",
+        "introText": "Earn 20% of the fees paid by every friend who joins Chimera with your link. No caps, no expiry.",
+        "step1": "Share your link",
+        "step2": "A friend joins",
+        "step3": "You earn 20%",
+        "available": "AVAILABLE TO CLAIM",
+        "claimedTitle": "Reward claimed",
+        "claimedText": "{{amount}} will be credited to your wallet within 48 working hours. Keep sharing your link to keep earning.",
+        "gotIt": "Got it"
     },
     "swap": {
         "swap": "Swap",
@@ -195,7 +290,7 @@
         "swift": "SWIFT Bank Transfer",
         "ref": "Reference (Required)",
         "mustIncl": "You MUST include this reference in your transfer for it to be processed correctly.",
-        "refresh":"Refreshing...",
+        "refresh": "Refreshing...",
         "refreshStat": "Refresh Status",
         "backToWal": "Back to Wallet",
         "createSwap": "Create New Swap",
@@ -207,7 +302,6 @@
         "kycVerReq": "KYC Verification Required",
         "transReq": "Transactions over {{thresh}} EUR require identity verification.",
         "amountsReq": "Amounts over {{thresh}} EUR require KYC verification",
-
         "unavailable": "Swap unavailable",
         "unavailableText": "No swap markets are available right now. Please try again later.",
         "selectFrom": "You pay",
@@ -251,12 +345,11 @@
         "geningPDF": "Generating PDF...",
         "noTransYet": "No transactions available yet",
         "infoSlides": [
-      {
-        "title":"Your Financial Overview",
-        "description":
-          "Access detailed statements of all your transactions, balances, and account activity in one place.",
-        "image": "/images/apps/statement.png"
-      }
+            {
+                "title": "Your Financial Overview",
+                "description": "Access detailed statements of all your transactions, balances, and account activity in one place.",
+                "image": "/images/apps/statement.png"
+            }
         ]
     },
     "pos": {
@@ -476,6 +569,31 @@
             "viewPayout": "View transaction",
             "done": "Card topped up!",
             "doneInfo": "{{amount}} {{ticker}} added to your card"
+        }
+    },
+    "hub": {
+        "new": "NEW",
+        "earnTag": "EARN 20%",
+        "slides": {
+            "card": "Reserve your\nChimera Card",
+            "cardCta": "Reserve now →",
+            "pos": "Accept crypto\nwith Chimera POS",
+            "posCta": "Open POS →",
+            "swap": "Swap tokens\nin seconds",
+            "swapCta": "Swap now →",
+            "referral": "Invite friends,\nearn 20%",
+            "referralCta": "Invite now →"
+        },
+        "desc": {
+            "swap": "Swap tokens instantly",
+            "pos": "Accept crypto payments",
+            "addressBook": "Contacts & bank accounts",
+            "statement": "Monthly statements",
+            "referral": "Invite & earn rewards",
+            "giftCards": "Buy & redeem with crypto",
+            "card": "Get your Chimera Card",
+            "esims": "Mobile data worldwide",
+            "staking": "Stake CEXT, earn rewards"
         }
     }
 }
