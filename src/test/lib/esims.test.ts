@@ -1,10 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { schnorr } from '@noble/curves/secp256k1.js'
-import { hex } from '@scure/base'
-import { generateMnemonic } from '@scure/bip39'
-import { wordlist } from '@scure/bip39/wordlists/english'
-import { clearEsimKey, esimProofMessage, getEsimPubkey, setEsimKey, signEsimProof } from '../../lib/esimKey'
-import { deriveNostrKeyFromMnemonic } from '../../lib/mnemonic'
 import {
   esimState,
   getStoredEsims,
@@ -19,13 +13,12 @@ import {
 import { mergeBackupEvents } from '../../lib/backup'
 import type { BackupEvent } from '../../lib/nostr'
 import type { Tx } from '../../lib/types'
-import { listEsimOrders, reportRampDeposit } from '../../providers/ramp'
+import { reportRampDeposit } from '../../providers/ramp'
 import { sendOffChain } from '../../lib/asp'
 
 vi.mock('../../providers/ramp', () => ({
   purchaseEsim: vi.fn(),
   getEsimOrder: vi.fn(),
-  listEsimOrders: vi.fn(),
   reportRampDeposit: vi.fn(),
 }))
 
@@ -63,37 +56,6 @@ beforeEach(() => {
   localStorage.clear()
   vi.mocked(reportRampDeposit).mockReset()
   vi.mocked(sendOffChain).mockReset()
-  vi.mocked(listEsimOrders).mockReset()
-})
-
-describe('eSIM key', () => {
-  it('signs proofs ramp can check, with the same key whichever way the wallet was opened', () => {
-    const mnemonic = generateMnemonic(wordlist)
-    setEsimKey({ mnemonic }, false)
-    const fromMnemonic = getEsimPubkey()
-    setEsimKey({ privateKey: deriveNostrKeyFromMnemonic(mnemonic, false) }, false)
-    expect(getEsimPubkey()).toBe(fromMnemonic)
-
-    const proof = signEsimProof('esim-orders')
-    const message = esimProofMessage('test', 'esim-orders', proof.wallet_pubkey, proof.timestamp)
-    expect(schnorr.verify(hex.decode(proof.signature), message, hex.decode(proof.wallet_pubkey))).toBe(true)
-    // Not valid for another purpose or network
-    expect(
-      schnorr.verify(
-        hex.decode(proof.signature),
-        esimProofMessage('bitcoin', 'esim-orders', proof.wallet_pubkey, proof.timestamp),
-        hex.decode(proof.wallet_pubkey),
-      ),
-    ).toBe(false)
-  })
-
-  it("isn't the wallet's signing key, and is gone once the wallet locks", () => {
-    const privateKey = schnorr.utils.randomSecretKey()
-    setEsimKey({ privateKey }, true)
-    expect(getEsimPubkey()).not.toBe(hex.encode(schnorr.getPublicKey(privateKey)))
-    clearEsimKey()
-    expect(() => signEsimProof('esim-purchase')).toThrow(/Unlock/)
-  })
 })
 
 describe('eSIM orders', () => {
@@ -157,7 +119,7 @@ describe('eSIM orders', () => {
     expect(sendOffChain).toHaveBeenCalledTimes(1)
 
     vi.mocked(reportRampDeposit).mockResolvedValueOnce({ status: 'DEPOSIT_RECEIVED' } as never)
-    await syncEsims({ listFromServer: false })
+    await syncEsims()
     expect(reportRampDeposit).toHaveBeenLastCalledWith('abcdefgh', 'tx-paid')
     expect(stored()?.reported).toBe(true)
   })
@@ -165,7 +127,7 @@ describe('eSIM orders', () => {
   it('tells the user to ask for a refund when ramp says the payment was late', async () => {
     save(esim({ txid: 'tx-late', paying: true }))
     vi.mocked(reportRampDeposit).mockRejectedValueOnce(new Error('Order ORD-AAAA-BBBB has expired'))
-    await syncEsims({ listFromServer: false })
+    await syncEsims()
     expect(stored()?.paidTooLate).toBe(true)
     expect(esimState(stored()!)).toBe('needsSupport')
   })
@@ -176,37 +138,14 @@ describe('eSIM orders', () => {
     expect(sendOffChain).not.toHaveBeenCalled()
   })
 
-  it("on a restored wallet, lists the orders from ramp and reports a payment found in the wallet's history", async () => {
-    setEsimKey({ privateKey: schnorr.utils.randomSecretKey() }, false)
-    const created = new Date(NOW - 120_000).toISOString()
-    vi.mocked(listEsimOrders).mockResolvedValue({
-      orders: [
-        {
-          order: {
-            id: 'restored',
-            code: 'ORD-CCCC-DDDD',
-            status: 'WAITING_FOR_DEPOSIT',
-            asset: 'ARK-BTC',
-            crypto_amount: '0.00016199',
-            fiat_amount: '15',
-            fiat_currency: 'EUR',
-            deposit_crypto_address: 'tark1deposit',
-            deposit_txid: null,
-            created_at: created,
-            expires_at: new Date(NOW - 120_000 + 15 * 60_000).toISOString(),
-            completed_at: null,
-          },
-          plan: 'DATA.PLUS',
-          link: null,
-        },
-      ],
-    })
+  it("reports a payment found in the wallet's history for an order this device never recorded paying", async () => {
+    // e.g. restored from the Nostr backup, or the app closed right after paying
+    save(esim({ token: 'restored', cryptoAmount: '0.00016199', createdAt: NOW - 120_000, expiresAt: NOW + 13 * 60_000 }))
     vi.mocked(reportRampDeposit).mockResolvedValue({ status: 'DEPOSIT_RECEIVED' } as never)
     const tx = (amount: number, at: number, redeemTxid: string): Tx =>
       ({ type: 'sent', amount, createdAt: Math.floor(at / 1000), redeemTxid, boardingTxid: '', roundTxid: '' }) as Tx
 
     await syncEsims({
-      listFromServer: true,
       txs: [
         tx(16200, NOW - 100_000, 'other-amount'),
         tx(16199, NOW - 400_000, 'too-early'),
@@ -214,12 +153,7 @@ describe('eSIM orders', () => {
       ],
     })
     expect(reportRampDeposit).toHaveBeenCalledWith('restored', 'the-payment')
-    expect(stored('restored')).toMatchObject({
-      code: 'ORD-CCCC-DDDD',
-      txid: 'the-payment',
-      reported: true,
-      accessKey: null,
-    })
+    expect(stored('restored')).toMatchObject({ txid: 'the-payment', reported: true, accessKey: 'k'.repeat(43) })
   })
 
   it('only opens web links', () => {

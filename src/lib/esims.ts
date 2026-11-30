@@ -1,7 +1,6 @@
 import type { IWallet } from '@arkade-os/sdk'
 import {
   getEsimOrder,
-  listEsimOrders,
   purchaseEsim,
   reportRampDeposit,
   type EsimAsset,
@@ -11,7 +10,6 @@ import {
 import { decodeArkAddress } from './address'
 import { sendAssets, sendOffChain } from './asp'
 import { getWrappedAssetId } from './assets'
-import { signEsimProof } from './esimKey'
 import { consoleError } from './logs'
 import type { Tx } from './types'
 
@@ -29,11 +27,12 @@ import type { Tx } from './types'
  *    whenever it's reported, so a failed report just waits for the next sync.
  * 4. Read the order until the link is there, and keep it.
  *
- * If the phone is lost, everything comes back without this storage: ramp
- * binds each order to the wallet's eSIM key (lib/esimKey.ts), so a restored
- * wallet lists its orders and links again (syncEsims), and finds any payment
- * it made but never reported in its own transaction history. The list is also
- * in the Nostr backup.
+ * Ramp stores nothing that ties an order to this wallet or its owner, so it
+ * can't list a wallet's eSIMs: this storage and the wallet's encrypted Nostr
+ * backup are the only record of them (and of their access keys). That's why
+ * backups are on by default, and why the purchase screens ask the user to
+ * stay online and keep the page open until it's done. A payment this device
+ * made but never recorded is found in its own transaction history.
  */
 
 export const ESIM_STORAGE_KEY = 'esim_orders'
@@ -41,7 +40,7 @@ export const ESIM_STORAGE_KEY = 'esim_orders'
 export interface StoredEsim {
   token: string
   code: string // what the user quotes to support
-  accessKey: string | null // null for an order recovered from ramp's listing
+  accessKey: string | null // the only way to read the order from ramp
   asset: EsimAsset
   cryptoAmount: string
   depositAddress: string | null
@@ -106,7 +105,7 @@ const STATUS_RANK: Record<RampOrderStatus, number> = {
 }
 
 /**
- * Two copies of one order (this device, the Nostr backup, ramp) combined
+ * Two copies of one order (this device, the Nostr backup, ramp's reply) combined
  * without losing anything either knows: the furthest status, and any key,
  * txid or link either has. Never loses a link or a txid.
  */
@@ -238,19 +237,17 @@ const fromView = (view: EsimOrderView, accessKey: string | null): StoredEsim => 
  */
 export const createEsimOrder = async ({
   asset,
-  email,
   signerPubkey,
   valueInEur,
   price,
 }: {
   asset: EsimAsset
-  email: string
   signerPubkey: string
   /** EUR value of an amount of `asset` in base units, or 0 if unknown. */
   valueInEur: (asset: EsimAsset, units: bigint) => number
   price: number
 }): Promise<StoredEsim> => {
-  const view = await purchaseEsim({ asset, email, ...signEsimProof('esim-purchase') })
+  const view = await purchaseEsim({ asset })
   const esim = upsertEsim(fromView(view, view.access_key))
 
   if (esim.asset !== asset) throw new Error('The order came back for a different asset')
@@ -320,21 +317,10 @@ export const esimNeedsSync = (esim: StoredEsim): boolean => {
 
 /**
  * Brings every order up to date: reports payments ramp hasn't been told
- * about and reads orders still on their way. With `listFromServer` it also
- * asks ramp for every order bound to this wallet's key (needs the unlocked
- * wallet) and reports payments found in `txs` that this device never
- * recorded, the case of a phone lost right after paying.
+ * about, including ones found in `txs` that this device never recorded (the
+ * app closed right after paying), and reads orders still on their way.
  */
-export const syncEsims = async ({ txs, listFromServer }: { txs?: Tx[]; listFromServer: boolean }): Promise<void> => {
-  if (listFromServer) {
-    const { orders } = await listEsimOrders(signEsimProof('esim-orders'))
-    const local = new Map(getStoredEsims().map((e) => [e.token, e]))
-    for (const view of orders) {
-      const known = local.get(view.order.id)
-      upsertEsim(fromView(view, known?.accessKey ?? null))
-    }
-  }
-
+export const syncEsims = async ({ txs }: { txs?: Tx[] } = {}): Promise<void> => {
   for (const esim of getStoredEsims()) {
     try {
       let current = esim

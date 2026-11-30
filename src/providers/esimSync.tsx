@@ -2,8 +2,7 @@
  * Keeps eSIM orders moving in the background, whatever screen is showing:
  * reports payments ramp hasn't been told about yet (offline, app closed
  * mid-way) and collects links of orders still being delivered. Does nothing
- * when no order needs it. Listing every order from ramp by wallet key (for a
- * restored wallet) happens when the eSIM app opens, not here.
+ * when no order needs it.
  */
 
 import { useContext, useEffect, useRef } from 'react'
@@ -22,7 +21,7 @@ export default function EsimSync() {
     if (!initialized || !dataReady) return
     const run = () => {
       if (!getStoredEsims().some((esim) => esimNeedsSync(esim))) return
-      syncEsims({ txs: txsRef.current, listFromServer: false }).catch((err) => consoleError(err, 'eSIM sync failed'))
+      syncEsims({ txs: txsRef.current }).catch((err) => consoleError(err, 'eSIM sync failed'))
     }
     run()
     const timer = setInterval(run, SYNC_INTERVAL_MS)

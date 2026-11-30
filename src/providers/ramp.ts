@@ -273,9 +273,9 @@ export const reportRampDeposit = (token: string, txid: string): Promise<RampOrde
 // ─── eSIMs ──────────────────────────────────────────────────────────────────
 //
 // eSIMs are sold from stock ramp holds, for ARK-BTC or USDT-CX paid to its
-// shared deposit address (lib/esims.ts runs the flow). Orders are bound to the
-// wallet's eSIM key (lib/esimKey.ts), proven by a fresh signature per request.
-// Tickers here are ramp's own: no toArkadeTicker mapping.
+// shared deposit address (lib/esims.ts runs the flow). Ramp stores nothing
+// about the buyer: an order is read only with the access key returned once at
+// purchase. Tickers here are ramp's own: no toArkadeTicker mapping.
 
 export type EsimAsset = 'ARK-BTC' | 'USDT-CX'
 
@@ -310,25 +310,13 @@ export interface EsimOrderView {
   link_unavailable?: boolean // delivered, but ramp can't read the link right now
 }
 
-export interface EsimWalletProof {
-  wallet_pubkey: string
-  timestamp: number
-  signature: string
-}
-
 export const getEsimSettings = (): Promise<EsimSettings> => request('/esim/settings')
 
-export const purchaseEsim = (
-  payload: { asset: EsimAsset; email: string } & EsimWalletProof,
-): Promise<EsimOrderView & { access_key: string }> =>
+export const purchaseEsim = (payload: { asset: EsimAsset }): Promise<EsimOrderView & { access_key: string }> =>
   request('/esim/purchase', { method: 'POST', body: JSON.stringify({ ...payload, origin: 'app' }) })
 
 export const getEsimOrder = (token: string, accessKey: string): Promise<EsimOrderView> =>
   request(`/esim/order/${encodeURIComponent(token)}`, { headers: { 'X-Access-Key': accessKey } })
-
-/** Every order bound to the wallet's eSIM key, with delivered links. */
-export const listEsimOrders = (proof: EsimWalletProof): Promise<{ orders: EsimOrderView[] }> =>
-  request('/esim/orders', { method: 'POST', body: JSON.stringify(proof) })
 
 // ─── Gift cards ─────────────────────────────────────────────────────────────
 

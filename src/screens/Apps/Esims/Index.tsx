@@ -4,6 +4,7 @@ import { NavigationContext, Pages } from '../../../providers/navigation'
 import { WalletContext } from '../../../providers/wallet'
 import { AspContext } from '../../../providers/asp'
 import { FiatContext } from '../../../providers/fiat'
+import { ConfigContext } from '../../../providers/config'
 import { getEsimSettings, type EsimAsset, type EsimSettings } from '../../../providers/ramp'
 import {
   createEsimOrder,
@@ -17,9 +18,7 @@ import {
   type EsimState,
   type StoredEsim,
 } from '../../../lib/esims'
-import { hasEsimKey } from '../../../lib/esimKey'
 import { ASSET_LIST, getWrappedAssetId } from '../../../lib/assets'
-import { getUserEmailForBankTransfer } from '../../../lib/kyc'
 import { copyToClipboard } from '../../../lib/clipboard'
 import { showIntercom } from '../../../lib/intercom'
 import { consoleError } from '../../../lib/logs'
@@ -79,9 +78,8 @@ export default function AppEsims() {
   const [settingsError, setSettingsError] = useState(false)
   const [syncing, setSyncing] = useState(true)
 
-  // On open: what's on sale, and every order this wallet has at ramp. That
-  // listing is what brings eSIMs back on a restored wallet, and it reports any
-  // payment this device made but never got to report.
+  // On open: what's on sale, and the latest state of this wallet's orders. It
+  // also reports any payment this device made but never got to report.
   useEffect(() => {
     getEsimSettings()
       .then(setSettings)
@@ -89,7 +87,7 @@ export default function AppEsims() {
         consoleError(err, 'Could not load eSIM settings')
         setSettingsError(true)
       })
-    syncEsims({ txs, listFromServer: hasEsimKey() })
+    syncEsims({ txs })
       .catch((err) => consoleError(err, 'Could not load eSIM orders'))
       .finally(() => setSyncing(false))
     // Once per visit: the background sync keeps orders moving after that
@@ -180,6 +178,17 @@ function EsimRow({ esim, onOpen }: { esim: StoredEsim; onOpen: () => void }) {
   )
 }
 
+// Ramp keeps nothing that ties an order to this wallet, so until the purchase
+// is complete this device (and its Nostr backup) holds the only record of it.
+function KeepOpenNotice() {
+  const { t } = useTranslation()
+  return (
+    <Info color='orange' title={t('apps.esims.keepOpenTitle')}>
+      <TextSecondary>{t('apps.esims.keepOpenText')}</TextSecondary>
+    </Info>
+  )
+}
+
 function BuyEsim({
   settings,
   onBack,
@@ -193,6 +202,7 @@ function BuyEsim({
   const { aspInfo } = useContext(AspContext)
   const { balance, assetBalances } = useContext(WalletContext)
   const { toCurrency, fromCurrency } = useContext(FiatContext)
+  const { config } = useContext(ConfigContext)
   const assets = payableAssets(settings)
   const [asset, setAsset] = useState<EsimAsset>(assets[0] ?? 'ARK-BTC')
   const [busy, setBusy] = useState(false)
@@ -228,7 +238,6 @@ function BuyEsim({
     try {
       const esim = await createEsimOrder({
         asset,
-        email: getUserEmailForBankTransfer(),
         signerPubkey: aspInfo.signerPubkey,
         valueInEur,
         price,
@@ -269,6 +278,13 @@ function BuyEsim({
                 <TextSecondary>{t('apps.esims.lowBalanceText', { asset: ASSET_LABELS[asset] })}</TextSecondary>
               </Info>
             ) : null}
+            <KeepOpenNotice />
+            {/* Without a backup, losing this device loses the eSIM */}
+            {!config.nostrBackup ? (
+              <Info color='red' title={t('apps.esims.backupOffTitle')}>
+                <TextSecondary>{t('apps.esims.backupOffText')}</TextSecondary>
+              </Info>
+            ) : null}
           </FlexCol>
         </Padded>
       </Content>
@@ -301,7 +317,7 @@ function EsimOrder({ esim, onBack }: { esim: StoredEsim; onBack: () => void }) {
     const tick = setInterval(() => setNow(Date.now()), 1000)
     const poll = setInterval(() => {
       if (state === 'awaitingPayment') return
-      syncEsims({ txs, listFromServer: false }).catch((err) => consoleError(err, 'eSIM refresh failed'))
+      syncEsims({ txs }).catch((err) => consoleError(err, 'eSIM refresh failed'))
     }, POLL_MS)
     return () => {
       clearInterval(tick)
@@ -357,6 +373,10 @@ function EsimOrder({ esim, onBack }: { esim: StoredEsim; onBack: () => void }) {
               <Info color='blue' title={t('apps.esims.confirmingTitle')}>
                 <TextSecondary>{t('apps.esims.confirmingText', { code: esim.code })}</TextSecondary>
               </Info>
+            ) : null}
+
+            {state === 'awaitingPayment' || state === 'confirming' || (state === 'paying' && busy) ? (
+              <KeepOpenNotice />
             ) : null}
 
             {state === 'paying' && !busy ? (

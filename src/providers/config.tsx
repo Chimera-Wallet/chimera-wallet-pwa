@@ -17,7 +17,9 @@ const defaultConfig: Config = {
   fiat: Fiats.USD,
   importedAssets: [],
   haptics: true,
-  nostrBackup: false,
+  // On by default: eSIM orders (lib/esims.ts) and the address book exist only
+  // on this device and in this backup. Existing wallets keep their setting.
+  nostrBackup: true,
   notifications: false,
   pubkey: '',
   referralSlideShowSeen: false,
