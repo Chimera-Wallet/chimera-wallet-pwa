@@ -1,6 +1,6 @@
 import { useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, Copy, Trash2 } from 'lucide-react'
+import { ChevronRight, Trash2 } from 'lucide-react'
 import { NavigationContext, Pages } from '../../../providers/navigation'
 import { FlowContext } from '../../../providers/flow'
 import Content from '../../../components/Content'
@@ -18,7 +18,7 @@ import {
   removeContact,
   renameContact,
 } from '../../../lib/addressBook'
-import { APP_COLORS, FieldRow, IconButton } from '../shared'
+import { APP_COLORS, FieldRow, Glyph, IconButton } from '../shared'
 import {
   Avatar,
   EntryLogo,
@@ -151,7 +151,7 @@ export default function ContactDetail() {
                       ) : (
                         <>
                           <IconButton label={t('common.general.copyAddress')} onClick={() => copyEntry(entry)}>
-                            <Copy size={20} color='var(--white)' />
+                            <Glyph src='/images/icons/figma/copy.svg' />
                           </IconButton>
                           <IconButton label={t('apps.addressBook.delAdd')} onClick={() => deleteEntry(entry)}>
                             <Trash2 size={20} color={APP_COLORS.muted} />
@@ -186,6 +186,7 @@ export default function ContactDetail() {
                 label={t('apps.addressBook.addWalletOrBank')}
                 onClick={() => navigate(Pages.AppAddressBookForm, { mode: 'contact', contactName })}
                 testId='address-book-contact-add'
+                dashed
               />
             )}
           </div>

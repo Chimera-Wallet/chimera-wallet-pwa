@@ -1,6 +1,6 @@
 import { ReactNode, useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BookUser, ChevronRight, Copy, QrCode, Trash2, User, Wallet } from 'lucide-react'
+import { ChevronRight, Trash2 } from 'lucide-react'
 import { NavigationContext, Pages } from '../../../providers/navigation'
 import { FlowContext } from '../../../providers/flow'
 import Content from '../../../components/Content'
@@ -20,7 +20,7 @@ import {
   markAddressUsed,
   removeAddress,
 } from '../../../lib/addressBook'
-import { APP_COLORS, IconButton, tileStyle } from '../shared'
+import { APP_COLORS, Glyph, IconButton, tileStyle } from '../shared'
 import {
   Avatar,
   EntryLogo,
@@ -45,6 +45,8 @@ export type AddressBookFormData = {
   contactName?: string
   prefill?: { type: AddressType; address: string }
 }
+
+const RECENT_LIMIT = 5
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
 const letterOf = (name: string) => {
@@ -80,7 +82,21 @@ export default function AppAddressBook() {
       ),
     [entries],
   )
-  const recent = useMemo(() => getRecentContacts().filter((name) => contactNames.includes(name)), [contactNames])
+  // RECENT (Figma: five avatars under the search field). Contacts last used as a
+  // send recipient come first; the row is topped up with the most recently added
+  // contacts so it is there as soon as the book has any, not only after a send.
+  const recent = useMemo(() => {
+    const used = getRecentContacts(RECENT_LIMIT).filter((name) => contactNames.includes(name))
+    const addedAt = new Map<string, number>()
+    for (const e of entries) {
+      if (e.contact !== null) addedAt.set(e.contact, Math.max(addedAt.get(e.contact) ?? 0, e.createdAt))
+    }
+    const latest = [...addedAt.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([name]) => name)
+      .filter((name) => !used.includes(name))
+    return [...used, ...latest].slice(0, RECENT_LIMIT)
+  }, [entries, contactNames])
   const entriesOf = (name: string) => entries.filter((e) => e.contact === name)
 
   const q = query.trim().toLowerCase()
@@ -158,7 +174,7 @@ export default function AppAddressBook() {
           ) : (
             <>
               <IconButton label={t('common.general.copyAddress')} onClick={() => copyEntry(entry)}>
-                <Copy size={20} color='var(--white)' />
+                <Glyph src='/images/icons/figma/copy.svg' />
               </IconButton>
               <IconButton label={t('apps.addressBook.delAdd')} onClick={() => deleteEntry(entry)}>
                 <Trash2 size={20} color={APP_COLORS.muted} />
@@ -291,7 +307,7 @@ export default function AppAddressBook() {
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
                   <AreaTile
-                    icon={<Wallet size={20} />}
+                    icon={<Glyph src='/images/icons/figma/wallet.svg' />}
                     title={t('apps.addressBook.myAccounts')}
                     subtitle={t('apps.addressBook.accountsCount', { count: myAccounts.length })}
                     active={view === 'accounts'}
@@ -299,7 +315,7 @@ export default function AppAddressBook() {
                     testId='address-book-view-accounts'
                   />
                   <AreaTile
-                    icon={<BookUser size={20} />}
+                    icon={<Glyph src='/images/icons/figma/contact.png' width={24} height={24} />}
                     title={t('apps.addressBook.contacts')}
                     subtitle={t('apps.addressBook.contactsCount', { count: contactNames.length })}
                     active={view === 'contacts'}
@@ -373,25 +389,34 @@ export default function AppAddressBook() {
       {selectionMode ? null : <Fab label={t('apps.addressBook.addNewAddr')} onClick={() => setAddSheetOpen(true)} />}
 
       {/* What do you want to add? */}
-      <SheetModal isOpen={addSheetOpen} onClose={() => setAddSheetOpen(false)}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 12 }}>
-          <p style={{ margin: 0, fontSize: 18, fontWeight: 600, color: 'var(--white)' }}>
-            {t('apps.addressBook.addWhat')}
-          </p>
+      <SheetModal
+        isOpen={addSheetOpen}
+        onClose={() => setAddSheetOpen(false)}
+        padding='12px 16px calc(40px + env(safe-area-inset-bottom, 0px))'
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <p style={{ margin: 0, fontSize: 18, fontWeight: 600, color: 'var(--white)' }}>
+              {t('apps.addressBook.addWhat')}
+            </p>
+            <IconButton label={t('common.general.close')} onClick={() => setAddSheetOpen(false)}>
+              <Glyph src='/images/icons/figma/close.svg' />
+            </IconButton>
+          </div>
           <AddOption
-            icon={<User size={20} />}
+            icon={<Glyph src='/images/icons/figma/wallet.svg' />}
             title={t('apps.addressBook.personalAccount')}
             subtitle={t('apps.addressBook.personalAccountDesc')}
             onClick={() => openForm({ mode: 'account' })}
           />
           <AddOption
-            icon={<BookUser size={20} />}
+            icon={<Glyph src='/images/icons/figma/contact.png' width={24} height={24} />}
             title={t('apps.addressBook.contact')}
             subtitle={t('apps.addressBook.contactDesc')}
             onClick={() => openForm({ mode: 'contact' })}
           />
           <AddOption
-            icon={<QrCode size={20} />}
+            icon={<Glyph src='/images/icons/figma/qr.svg' />}
             title={t('apps.addressBook.scanQR')}
             subtitle={t('apps.addressBook.scanDesc')}
             onClick={() => {

@@ -1,6 +1,5 @@
 import { useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ScanLine, X } from 'lucide-react'
 import { NavigationContext, Pages } from '../../../providers/navigation'
 import Content from '../../../components/Content'
 import Header from '../../../components/Header'
@@ -19,7 +18,7 @@ import {
   isValidIban,
   normalizeIban,
 } from '../../../lib/addressBook'
-import { APP_COLORS, AppButton, FieldRow, Glyph, IconButton, SelectorChevron } from '../shared'
+import { AppButton, FieldRow, Glyph, IconButton, SelectorChevron } from '../shared'
 import { EntryLogo, SectionLabel, TextField, TextLink, typeCaption, typeName } from './shared'
 import type { AddressBookFormData } from './Index'
 
@@ -169,7 +168,7 @@ export default function AddressBookForm() {
                         label={t('common.general.remove')}
                         onClick={() => setDrafts((list) => list.filter((x) => x.key !== d.key))}
                       >
-                        <X size={16} color={APP_COLORS.muted} />
+                        <Glyph src='/images/icons/figma/close.svg' box={16} width={10} height={10} style={{ opacity: 0.6 }} />
                       </IconButton>
                     ) : null}
                   </div>
@@ -237,7 +236,7 @@ export default function AddressBookForm() {
                       right={
                         <>
                           <IconButton label={t('apps.addressBook.scanQR')} onClick={() => setScanFor(d.key)}>
-                            <ScanLine size={22} color='var(--white)' />
+                            <Glyph src='/images/icons/figma/qr.svg' />
                           </IconButton>
                           <IconButton label={t('common.general.pasteClipboard')} onClick={() => paste(d.key)}>
                             <Glyph src='/images/icons/figma/clipboard.svg' />
@@ -254,6 +253,7 @@ export default function AddressBookForm() {
               label={isContact ? t('apps.addressBook.addWalletOrBank') : t('apps.addressBook.addAnother')}
               onClick={() => setDrafts((list) => [...list, newDraft()])}
               testId='address-book-add-another'
+              dashed
             />
 
             {error ? <p style={{ margin: 0, fontSize: 13, color: 'var(--red)' }}>{error}</p> : null}

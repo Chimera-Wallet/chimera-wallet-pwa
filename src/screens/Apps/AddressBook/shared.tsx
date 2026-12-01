@@ -5,11 +5,10 @@
  */
 
 import { CSSProperties, ReactNode } from 'react'
-import { Plus, Search, X } from 'lucide-react'
 import { TFunction } from 'i18next'
 import { hapticLight, hapticSubtle } from '../../../lib/haptics'
 import { AddressBookEntry, AddressType } from '../../../lib/addressBook'
-import { APP_COLORS, FieldRow, fieldValueStyle, tileStyle } from '../shared'
+import { APP_COLORS, FieldRow, Glyph, fieldValueStyle, tileStyle } from '../shared'
 
 // ─── Entry helpers ──────────────────────────────────────────────────────────
 
@@ -137,7 +136,7 @@ export function SearchField({
         boxSizing: 'border-box',
       }}
     >
-      <Search size={20} color={APP_COLORS.muted} style={{ flexShrink: 0 }} />
+      <Glyph src='/images/icons/figma/Search.svg' box={20} />
       <input
         type='search'
         value={value}
@@ -164,7 +163,7 @@ export function SearchField({
           onClick={() => onChange('')}
           style={{ display: 'flex', padding: 0, border: 'none', background: 'none', cursor: 'pointer' }}
         >
-          <X size={18} color={APP_COLORS.muted} />
+          <Glyph src='/images/icons/figma/close.svg' box={18} width={11} height={11} style={{ opacity: 0.6 }} />
         </button>
       ) : null}
     </label>
@@ -241,11 +240,14 @@ export function TextLink({
   label,
   onClick,
   danger,
+  dashed,
   testId,
 }: {
   label: string
   onClick: () => void
   danger?: boolean
+  /** Dashed outline, as on the "+ ADD WALLET OR BANK ACCOUNT" link. */
+  dashed?: boolean
   testId?: string
 }) {
   return (
@@ -260,7 +262,9 @@ export function TextLink({
         width: '100%',
         height: 46,
         padding: 0,
-        border: 'none',
+        border: dashed ? '1px dashed rgba(255, 255, 255, 0.3)' : 'none',
+        borderRadius: dashed ? 16 : 0,
+        boxSizing: 'border-box',
         background: 'none',
         color: danger ? 'var(--red)' : 'var(--white)',
         fontFamily: 'inherit',
@@ -305,7 +309,7 @@ export function Fab({ label, onClick }: { label: string; onClick: () => void }) 
         cursor: 'pointer',
       }}
     >
-      <Plus size={28} />
+      <Glyph src='/images/icons/figma/Plus.svg' box={28} />
     </button>
   )
 }
