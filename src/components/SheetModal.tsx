@@ -24,7 +24,12 @@ export default function SheetModal({ children, isOpen, onClose, padding }: Sheet
   return (
     <Drawer open={isOpen} onOpenChange={handleOpenChange}>
       <DrawerContent className='mx-auto max-w-[640px]'>
-        <div className='w-full px-5 pb-[calc(2rem+env(safe-area-inset-bottom,0px))]' style={padding ? { padding } : { paddingBottom: 'calc(var(--pill-navbar-slot, 0px) + 2rem)' }}>{children}</div>
+        <div
+          className='w-full px-5 pb-[calc(2rem+env(safe-area-inset-bottom,0px))]'
+          style={padding ? { padding } : { paddingBottom: 'calc(var(--pill-navbar-slot, 0px) + 2rem)' }}
+        >
+          {children}
+        </div>
       </DrawerContent>
     </Drawer>
   )

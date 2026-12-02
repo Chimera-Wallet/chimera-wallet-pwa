@@ -1,9 +1,10 @@
 /**
  * Building blocks shared by the redesigned Apps screens (Apps grid, Gift Cards,
- * Referral), as drawn in the Chimera_APP-v2 Figma file.
+ * Referral, Statement, Address Book), as drawn in the Chimera_APP-v2 Figma file.
  */
 
 import { CSSProperties, ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import Button from '../../components/Button'
 import { hapticLight } from '../../lib/haptics'
 
@@ -211,4 +212,20 @@ export const tileStyle: CSSProperties = {
 /** Section heading, e.g. "Third Party Apps" (18px) or "My gift cards" (16px). */
 export function SectionTitle({ children, size = 16 }: { children: ReactNode; size?: number }) {
   return <p style={{ margin: 0, fontSize: size, fontWeight: 600, color: 'var(--white)' }}>{children}</p>
+}
+
+/** Inner padding of the Figma bottom sheets: 12px top, 16px sides, 40px bottom plus the safe area. */
+export const SHEET_PADDING = '12px 16px calc(40px + env(safe-area-inset-bottom, 0px))'
+
+/** Figma sheet header: 18px title with a close ✕ on the right. */
+export function SheetHeader({ title, onClose }: { title: string; onClose: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <p style={{ margin: 0, fontSize: 18, fontWeight: 600, color: 'var(--white)' }}>{title}</p>
+      <IconButton label={t('common.general.close')} onClick={onClose}>
+        <Glyph src='/images/icons/figma/close.svg' />
+      </IconButton>
+    </div>
+  )
 }

@@ -168,7 +168,13 @@ export default function AddressBookForm() {
                         label={t('common.general.remove')}
                         onClick={() => setDrafts((list) => list.filter((x) => x.key !== d.key))}
                       >
-                        <Glyph src='/images/icons/figma/close.svg' box={16} width={10} height={10} style={{ opacity: 0.6 }} />
+                        <Glyph
+                          src='/images/icons/figma/close.svg'
+                          box={16}
+                          width={10}
+                          height={10}
+                          style={{ opacity: 0.6 }}
+                        />
                       </IconButton>
                     ) : null}
                   </div>

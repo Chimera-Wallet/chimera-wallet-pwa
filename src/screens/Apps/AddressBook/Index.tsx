@@ -20,7 +20,7 @@ import {
   markAddressUsed,
   removeAddress,
 } from '../../../lib/addressBook'
-import { APP_COLORS, Glyph, IconButton, tileStyle } from '../shared'
+import { APP_COLORS, Glyph, IconButton, SHEET_PADDING, SheetHeader, tileStyle } from '../shared'
 import {
   Avatar,
   EntryLogo,
@@ -389,20 +389,9 @@ export default function AppAddressBook() {
       {selectionMode ? null : <Fab label={t('apps.addressBook.addNewAddr')} onClick={() => setAddSheetOpen(true)} />}
 
       {/* What do you want to add? */}
-      <SheetModal
-        isOpen={addSheetOpen}
-        onClose={() => setAddSheetOpen(false)}
-        padding='12px 16px calc(40px + env(safe-area-inset-bottom, 0px))'
-      >
+      <SheetModal isOpen={addSheetOpen} onClose={() => setAddSheetOpen(false)} padding={SHEET_PADDING}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <p style={{ margin: 0, fontSize: 18, fontWeight: 600, color: 'var(--white)' }}>
-              {t('apps.addressBook.addWhat')}
-            </p>
-            <IconButton label={t('common.general.close')} onClick={() => setAddSheetOpen(false)}>
-              <Glyph src='/images/icons/figma/close.svg' />
-            </IconButton>
-          </div>
+          <SheetHeader title={t('apps.addressBook.addWhat')} onClose={() => setAddSheetOpen(false)} />
           <AddOption
             icon={<Glyph src='/images/icons/figma/wallet.svg' />}
             title={t('apps.addressBook.personalAccount')}
