@@ -1,5 +1,5 @@
-import { CSSProperties, ReactNode, useContext, useEffect, useState } from 'react'
-import { CreditCard, Eye, EyeOff, Info, Search } from 'lucide-react'
+import { CSSProperties, ReactNode, useContext, useEffect, useMemo, useState } from 'react'
+import { Check, ChevronDown, CreditCard, Eye, EyeOff, Info, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import Header from '../../../components/Header'
 import Content from '../../../components/Content'
@@ -9,6 +9,7 @@ import Text, { TextSecondary } from '../../../components/Text'
 import Button from '../../../components/Button'
 import ErrorMessage from '../../../components/Error'
 import ButtonsOnBottom from '../../../components/ButtonsOnBottom'
+import SheetModal from '../../../components/SheetModal'
 import { WalletContext } from '../../../providers/wallet'
 import { authenticateUser } from '../../../lib/biometrics'
 import { defaultPassword } from '../../../lib/constants'
@@ -26,6 +27,8 @@ import {
 import { deployWirexKernelAccount, getWirexEvmAddress } from '../../../lib/wirexWallet'
 import { errorText, pickActiveCard, storeWirexAddress, withRetry } from '../../../lib/wirexCard'
 import { hapticSubtle } from '../../../lib/haptics'
+import { getKycEmail } from '../../../lib/kyc'
+import { Country, getCountries, searchCountries } from '../../../lib/countries'
 import { GREY_MEDIUM } from './shared'
 
 interface SetupProps {
@@ -40,7 +43,7 @@ interface SetupProps {
 type Mode = 'load' | 'create'
 
 export default function WirexSetup({ title, onInfo, initialUser, initialCards, onReady }: SetupProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { wallet } = useContext(WalletContext)
 
   const [mode, setMode] = useState<Mode>('load')
@@ -50,7 +53,8 @@ export default function WirexSetup({ title, onInfo, initialUser, initialCards, o
   // null while checking, wallets without a user password are encrypted with the default one.
   const [hasUserPassword, setHasUserPassword] = useState<boolean | null>(null)
   const [notFound, setNotFound] = useState(false)
-  const [email, setEmail] = useState('')
+  const kycEmail = useMemo(() => getKycEmail()?.trim() ?? '', [])
+  const [email, setEmail] = useState(kycEmail)
   const [country, setCountry] = useState('')
   const [isPep, setIsPep] = useState(false)
 
@@ -270,33 +274,31 @@ export default function WirexSetup({ title, onInfo, initialUser, initialCards, o
 
               {mode === 'create' ? (
                 <>
-                  <Field label={t('apps.wirexCard.setup.email')}>
-                    <input
-                      type='email'
-                      value={email}
-                      autoComplete='email'
-                      placeholder={t('apps.wirexCard.setup.emailPlaceholder')}
-                      aria-label={t('apps.wirexCard.setup.email')}
-                      data-testid='wirex-setup-email'
-                      onChange={(e) => setEmail(e.target.value)}
-                      style={inputStyle}
-                    />
-                  </Field>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <Field label={t('apps.wirexCard.setup.country')}>
+                    <Field label={t('apps.wirexCard.setup.email')}>
                       <input
-                        type='text'
-                        value={country}
-                        maxLength={2}
-                        autoCapitalize='characters'
-                        autoComplete='country'
-                        placeholder={t('apps.wirexCard.setup.countryPlaceholder')}
-                        aria-label={t('apps.wirexCard.setup.country')}
-                        data-testid='wirex-setup-country'
-                        onChange={(e) => setCountry(e.target.value.toUpperCase())}
+                        type='email'
+                        value={email}
+                        autoComplete='email'
+                        placeholder={t('apps.wirexCard.setup.emailPlaceholder')}
+                        aria-label={t('apps.wirexCard.setup.email')}
+                        data-testid='wirex-setup-email'
+                        onChange={(e) => setEmail(e.target.value)}
                         style={inputStyle}
                       />
                     </Field>
+                    {kycEmail && email.trim() === kycEmail ? help(t('apps.wirexCard.setup.emailFromKyc')) : null}
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <CountryPicker
+                      value={country}
+                      onChange={setCountry}
+                      locale={i18n.language}
+                      label={t('apps.wirexCard.setup.country')}
+                      placeholder={t('apps.wirexCard.setup.countryPlaceholder')}
+                      searchPlaceholder={t('apps.wirexCard.setup.countrySearch')}
+                      noResults={t('apps.wirexCard.setup.countryNoResults')}
+                    />
                     {help(t('apps.wirexCard.setup.countryHelp'))}
                   </div>
                   <PepToggle
@@ -558,6 +560,141 @@ function PepToggle({
         <span style={{ fontSize: 12, lineHeight: '16px', color: GREY_MEDIUM }}>{description}</span>
       </span>
     </button>
+  )
+}
+
+function CountryPicker({
+  value,
+  onChange,
+  locale,
+  label,
+  placeholder,
+  searchPlaceholder,
+  noResults,
+}: {
+  value: string
+  onChange: (code: string) => void
+  locale?: string
+  label: string
+  placeholder: string
+  searchPlaceholder: string
+  noResults: string
+}) {
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const countries = useMemo(() => getCountries(locale), [locale])
+  const results = useMemo(() => searchCountries(countries, query), [countries, query])
+  const selected = countries.find((c) => c.code === value)
+
+  const close = () => {
+    setOpen(false)
+    setQuery('')
+  }
+  const pick = (c: Country) => {
+    hapticSubtle()
+    onChange(c.code)
+    close()
+  }
+
+  return (
+    <>
+      <Field label={label} right={<ChevronDown size={22} color='var(--white)' />}>
+        <button
+          type='button'
+          aria-label={label}
+          aria-haspopup='dialog'
+          data-testid='wirex-setup-country'
+          onClick={() => setOpen(true)}
+          style={{
+            ...inputStyle,
+            ...iconButton,
+            textAlign: 'left',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+            display: 'block',
+            color: selected ? 'var(--white)' : GREY_MEDIUM,
+          }}
+        >
+          {selected ? `${selected.flag}  ${selected.name}` : placeholder}
+        </button>
+      </Field>
+      <SheetModal isOpen={open} onClose={close}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 8 }}>
+          <span style={{ fontSize: 16, fontWeight: 600, color: 'var(--white)' }}>{label}</span>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              height: 48,
+              padding: '0 12px',
+              borderRadius: 16,
+              background: FIELD_BG,
+            }}
+          >
+            <Search size={18} color={GREY_MEDIUM} />
+            <input
+              type='search'
+              value={query}
+              placeholder={searchPlaceholder}
+              aria-label={searchPlaceholder}
+              data-testid='wirex-setup-country-search'
+              autoComplete='off'
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && results[0]) pick(results[0])
+              }}
+              style={{ ...inputStyle, letterSpacing: 0, fontWeight: 500 }}
+            />
+          </div>
+          <div role='listbox' aria-label={label} style={{ maxHeight: '50vh', overflowY: 'auto' }}>
+            {results.length ? (
+              results.map((c) => {
+                const active = c.code === value
+                return (
+                  <button
+                    key={c.code}
+                    type='button'
+                    role='option'
+                    aria-selected={active}
+                    data-testid={`wirex-setup-country-option-${c.code}`}
+                    onClick={() => pick(c)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 12,
+                      width: '100%',
+                      padding: '12px 4px',
+                      border: 'none',
+                      borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+                      background: 'transparent',
+                      color: 'var(--white)',
+                      fontFamily: 'inherit',
+                      fontSize: 14,
+                      fontWeight: active ? 600 : 500,
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <span aria-hidden style={{ fontSize: 20, lineHeight: 1 }}>
+                      {c.flag}
+                    </span>
+                    <span style={{ flex: 1, minWidth: 0 }}>{c.name}</span>
+                    <span style={{ fontSize: 12, color: GREY_MEDIUM }}>{c.code}</span>
+                    {active ? <Check size={16} color='var(--blue-primary)' /> : null}
+                  </button>
+                )
+              })
+            ) : (
+              <span style={{ display: 'block', padding: '16px 4px', fontSize: 12, color: GREY_MEDIUM }}>
+                {noResults}
+              </span>
+            )}
+          </div>
+        </div>
+      </SheetModal>
+    </>
   )
 }
 

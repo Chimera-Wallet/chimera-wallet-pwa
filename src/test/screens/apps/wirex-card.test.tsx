@@ -142,6 +142,11 @@ describe('Wirex setup', () => {
   const passwordInput = () => screen.getByTestId('wirex-setup-password').querySelector('input') as HTMLInputElement
   const submit = () => screen.getByTestId('wirex-setup-submit')
   const openTab = (tab: 'tabLoad' | 'tabCreate') => fireEvent.click(screen.getByText(`apps.wirexCard.setup.${tab}`))
+  const pickCountry = (query: string, code: string) => {
+    fireEvent.click(screen.getByTestId('wirex-setup-country'))
+    fireEvent.change(screen.getByTestId('wirex-setup-country-search'), { target: { value: query } })
+    fireEvent.click(screen.getByTestId(`wirex-setup-country-option-${code}`))
+  }
 
   // Wallet protected by the password 'secret'.
   const withUserPassword = () => vi.mocked(isValidPassword).mockImplementation(async (pw) => pw === 'secret')
@@ -179,7 +184,7 @@ describe('Wirex setup', () => {
     openTab('tabCreate')
     fireEvent.change(passwordInput(), { target: { value: 'nope' } })
     fireEvent.change(screen.getByTestId('wirex-setup-email'), { target: { value: 'a@b.com' } })
-    fireEvent.change(screen.getByTestId('wirex-setup-country'), { target: { value: 'gb' } })
+    pickCountry('united k', 'GB')
     fireEvent.click(submit())
     expect(await screen.findByText('apps.wirexCard.withdraw.wrongPassword')).toBeInTheDocument()
     expect(getWirexEvmAddress).not.toHaveBeenCalled()
@@ -199,6 +204,28 @@ describe('Wirex setup', () => {
     expect(submit()).toHaveTextContent('apps.wirexCard.setup.ctaCreate')
     expect(passwordInput().value).toBe('secret')
     expect(getWirexEvmAddress).toHaveBeenCalledWith('secret')
+  })
+
+  it('pre-fills the email saved from KYC', async () => {
+    localStorage.setItem('kyc_email', 'kyc@user.com')
+    render(<AppWirexCard />)
+    await skipWalkthrough()
+    openTab('tabCreate')
+    expect((screen.getByTestId('wirex-setup-email') as HTMLInputElement).value).toBe('kyc@user.com')
+    expect(screen.getByText('apps.wirexCard.setup.emailFromKyc')).toBeInTheDocument()
+  })
+
+  it('selects the country from a searchable list', async () => {
+    render(<AppWirexCard />)
+    await skipWalkthrough()
+    openTab('tabCreate')
+    fireEvent.click(screen.getByTestId('wirex-setup-country'))
+    fireEvent.change(screen.getByTestId('wirex-setup-country-search'), { target: { value: 'germ' } })
+    expect(screen.getByTestId('wirex-setup-country-option-DE')).toBeInTheDocument()
+    expect(screen.queryByTestId('wirex-setup-country-option-GB')).toBeNull()
+    fireEvent.click(screen.getByTestId('wirex-setup-country-option-DE'))
+    expect(screen.queryByTestId('sheet')).toBeNull()
+    expect(screen.getByTestId('wirex-setup-country')).toHaveTextContent('Germany')
   })
 
   it('needs no password input for a wallet without a password', async () => {
