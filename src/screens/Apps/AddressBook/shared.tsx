@@ -1,16 +1,9 @@
-/**
- * Address Book building blocks, as drawn in the Chimera_APP-v2 Figma file
- * (APPS / Address Book / …). Shares the field / button primitives of the other
- * redesigned Apps screens.
- */
-
 import { CSSProperties, ReactNode } from 'react'
 import { TFunction } from 'i18next'
 import { hapticLight, hapticSubtle } from '../../../lib/haptics'
 import { AddressBookEntry, AddressType } from '../../../lib/addressBook'
 import { APP_COLORS, FieldRow, Glyph, fieldValueStyle, tileStyle } from '../shared'
 
-// ─── Entry helpers ──────────────────────────────────────────────────────────
 
 const TYPE_LOGOS: Record<AddressType, string> = {
   [AddressType.Bitcoin]: '/images/asset_logos/BTC.svg',

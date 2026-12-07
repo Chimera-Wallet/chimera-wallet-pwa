@@ -98,7 +98,6 @@ export default function AddressBookForm() {
     return ''
   }
 
-  /** Every required field has something in it: until then the save button stays in its disabled look. */
   const filled =
     (!isContact || Boolean(contactName.trim())) &&
     drafts.every((d) => (d.type === AddressType.Bank ? d.holder.trim() && d.iban.trim() : d.address.trim()))

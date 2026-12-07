@@ -7,10 +7,6 @@ interface KeypadProps {
   onKey: (key: KeypadKey) => void
   /** Hide the decimal key for integer units (sats). */
   allowDecimal: boolean
-  /**
-   * When set, the bottom-right key switches the input unit and shows this label
-   * (Figma "Keyboard BTC": an "EUR" key) instead of deleting.
-   */
   unitKey?: { label: string; onClick: () => void }
   onDiscard: () => void
   onConfirm: () => void

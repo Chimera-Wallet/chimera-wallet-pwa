@@ -32,7 +32,6 @@ interface ButtonProps extends VariantProps<typeof buttonVariants> {
   disabled?: boolean
   fancy?: boolean
   icon?: ReactElement
-  /** Opacity of the trailing icon (default 0.5). */
   iconOpacity?: number
   label?: string
   loading?: boolean

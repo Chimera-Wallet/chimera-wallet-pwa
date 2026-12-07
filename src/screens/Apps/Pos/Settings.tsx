@@ -1,9 +1,3 @@
-/**
- * POS settings (Figma "Wallet / POS / Settings"): the payout currency cards,
- * then the bank account and the app-wide options (language, display currency,
- * everything else), which open the regular Settings.
- */
-
 import { useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Content from '../../../components/Content'

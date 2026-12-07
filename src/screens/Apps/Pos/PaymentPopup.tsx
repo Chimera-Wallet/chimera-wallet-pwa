@@ -1,15 +1,3 @@
-/**
- * POS payment request, shown as a popup over the terminal (Figma "Wallet /
- * POS / BTC POPUP"): a QR code for the sale, then the outcome — confirmed,
- * partial, over payment or denied — as an alert in the same place.
- *
- * Uses the wallet's own receive rails — the Arkade address, or a Lightning
- * hold invoice from LnReceiveContext — exactly like the Receive screens.
- * Matching the payment to the sale (and starting the fiat conversion) is done
- * by the background PosSettlement service, so a sale is still settled if the
- * customer pays after the popup is closed; this just shows its progress.
- */
-
 import { useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Loading from '../../../components/Loading'
@@ -75,14 +63,10 @@ export function PosPaymentPopup({ paymentId, onClose }: PosPaymentPopupProps) {
           setError(extractError(err))
         })
     } else {
-      // `requestReceive` persists the swap before returning, so the claim is
-      // driven to completion independently of this popup.
       requestReceive(payment.sats)
         .then((pending) => {
           if (abandoned) return
           setInvoice(pending.invoice)
-          // The wallet receives the invoice amount net of the swap, and a paid
-          // hold invoice can settle after it expires
           updatePosPayment(payment.id, {
             expectedSats: pending.expectedAmount,
             openUntil: Math.max(payment.openUntil, pending.invoiceExpiresAt * 1000 + POS_SALE_WINDOW_MS),
