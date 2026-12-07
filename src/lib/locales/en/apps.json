@@ -480,7 +480,7 @@
     "wirexCard": {
         "title": "Card",
         "card": "Card",
-        "cardBalance": "Card Balance",
+        "cardBalance": "Card balance",
         "selectCard": "Select card",
         "cardN": "Card {{n}}",
         "cardPosition": "{{n}} of {{total}}",
@@ -494,8 +494,8 @@
         "cardFrozen": "Card frozen",
         "frozenToast": "Card frozen",
         "transfer": {
-            "from": "From · {{name}}",
-            "to": "To · {{name}}",
+            "from": "From {{name}}",
+            "to": "To {{name}}",
             "wallet": "Wallet",
             "confirm": "Confirm transfer"
         },
@@ -563,6 +563,34 @@
                 "title": "Always in control",
                 "body": "Freeze and unfreeze your card in one tap, check your card details and follow every transaction."
             }
+        },
+        "setup": {
+            "tabLoad": "I have an account",
+            "tabCreate": "New account",
+            "passwordTitle": "Wallet password",
+            "passwordHelp": "Required to find your card account: it unlocks the key that owns it.",
+            "passwordPlaceholder": "Enter your wallet password",
+            "passwordBiometrics": "You'll confirm with biometrics when you continue.",
+            "passwordNone": "Your wallet has no password, so there's nothing to enter.",
+            "loadHelp": "We'll look up the Wirex account linked to this wallet.",
+            "createHelp": "Your card account will be linked to this wallet.",
+            "email": "E-mail",
+            "country": "Country of residence",
+            "countryPlaceholder": "2-letter code, e.g. GB",
+            "countryHelp": "Country of residence can't be changed later.",
+            "pep": "I am a politically exposed person (PEP)",
+            "pepHelp": "A PEP holds, or has held, a prominent public role, or is a close family member or associate of someone who does.",
+            "ctaLoad": "Find my account",
+            "ctaCreate": "Create account",
+            "notFound": "There's no Wirex account for this wallet yet.",
+            "createInstead": "Create one instead",
+            "busyLoad": "Looking up your account…",
+            "busyDeploy": "Setting up your card wallet (this can take a minute)…",
+            "busyCreate": "Creating your Wirex account…",
+            "passwordHelpCreate": "Required to create your card account: it unlocks the key that owns it. Your card account will be linked to this wallet.",
+            "emailPlaceholder": "name@example.com",
+            "showPassword": "Show password",
+            "hidePassword": "Hide password"
         },
         "withdraw": {
             "fromCard": "Moving funds from the card to your Wirex wallet…",
