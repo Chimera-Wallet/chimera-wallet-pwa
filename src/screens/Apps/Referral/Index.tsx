@@ -16,7 +16,7 @@ import Loading from '../../../components/Loading'
 import SheetModal from '../../../components/SheetModal'
 import { toast } from '../../../components/Toast'
 import { useTranslation } from 'react-i18next'
-import { APP_COLORS, AppButton, FieldRow, Glyph, IconButton } from '../shared'
+import { APP_COLORS, AppButton, CheckIcon, FieldRow, Glyph, IconButton } from '../shared'
 
 type Step = 'info' | 'main'
 
@@ -273,7 +273,7 @@ export default function AppReferral() {
             <AppButton
               label={t('apps.referral.gotIt')}
               onClick={() => setClaimedAmount(null)}
-              icon={<Glyph src='/images/icons/figma/check-small.svg' box={16} />}
+              icon={<CheckIcon />}
             />
           </div>
         </div>

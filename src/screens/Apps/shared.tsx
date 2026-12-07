@@ -55,6 +55,24 @@ export function Glyph({ src, box = 24, width, height, style }: GlyphProps) {
   )
 }
 
+/**
+ * The confirm tick of the Figma buttons (check-small), drawn in the label's
+ * colour so it follows the enabled / disabled text colour.
+ */
+export const CheckIcon = () => (
+  <span aria-hidden style={{ width: 16, height: 16, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+    <svg width='15.33' height='15.33' viewBox='0 0 15.3333 15.3333' fill='none' style={{ display: 'block' }}>
+      <path
+        d='M4.66667 7.66667L6.66667 9.66667L10.6667 5.66667M14.3333 7.66667C14.3333 11.3485 11.3485 14.3333 7.66667 14.3333C3.98477 14.3333 1 11.3485 1 7.66667C1 3.98477 3.98477 1 7.66667 1C11.3485 1 14.3333 3.98477 14.3333 7.66667Z'
+        stroke='currentColor'
+        strokeWidth={2}
+        strokeLinecap='round'
+        strokeLinejoin='round'
+      />
+    </svg>
+  </span>
+)
+
 interface AppButtonProps {
   label: string
   onClick: () => void
@@ -72,6 +90,7 @@ export function AppButton({ label, onClick, icon, disabled, loading, testId }: A
       label={label}
       onClick={onClick}
       icon={icon as JSX.Element | undefined}
+      iconOpacity={1}
       disabled={disabled}
       loading={loading}
       testId={testId}

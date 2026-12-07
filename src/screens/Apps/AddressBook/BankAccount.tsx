@@ -13,7 +13,7 @@ import {
   removeAddress,
   updateAddress,
 } from '../../../lib/addressBook'
-import { APP_COLORS, AppButton } from '../shared'
+import { APP_COLORS, AppButton, CheckIcon } from '../shared'
 import { EntryLogo, TextField, TextLink } from './shared'
 
 /** View / edit one bank account entry (APPS / Address Book / Bank Account Card). */
@@ -132,6 +132,8 @@ export default function AddressBookBankAccount() {
         <AppButton
           label={entry.contact ? t('apps.addressBook.saveBank') : t('apps.addressBook.savePersonal')}
           onClick={handleSave}
+          icon={<CheckIcon />}
+          disabled={!holder.trim() || !iban.trim()}
           testId='address-book-bank-save'
         />
         <div style={{ marginTop: 12 }}>

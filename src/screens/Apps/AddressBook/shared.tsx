@@ -17,7 +17,7 @@ const TYPE_LOGOS: Record<AddressType, string> = {
   [AddressType.Ark]: '/images/network_icons/ark.svg',
   [AddressType.Ethereum]: '/images/asset_logos/ETH.svg',
   [AddressType.Polygon]: '/images/asset_logos/POL.svg',
-  [AddressType.Bank]: '/images/network_icons/bank.svg',
+  [AddressType.Bank]: '/images/icons/figma/BankNetwork.svg',
 }
 
 /** Short type name for pickers: "Bitcoin", "Bank account", … */
@@ -34,7 +34,8 @@ export function EntryLogo({ type, size = 40 }: { type: AddressType; size?: numbe
       alt=''
       width={size}
       height={size}
-      style={{ display: 'block', flexShrink: 0, borderRadius: '50%' }}
+      // The bank logo is a rounded-square tile (Figma "BankNetwork"); the others are discs.
+      style={{ display: 'block', flexShrink: 0, borderRadius: type === AddressType.Bank ? size / 4 : '50%' }}
     />
   )
 }

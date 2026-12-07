@@ -18,7 +18,7 @@ import {
   isValidIban,
   normalizeIban,
 } from '../../../lib/addressBook'
-import { AppButton, FieldRow, Glyph, IconButton, SelectorChevron } from '../shared'
+import { AppButton, CheckIcon, FieldRow, Glyph, IconButton, SelectorChevron } from '../shared'
 import { EntryLogo, SectionLabel, TextField, TextLink, typeCaption, typeName } from './shared'
 import type { AddressBookFormData } from './Index'
 
@@ -97,6 +97,11 @@ export default function AddressBookForm() {
     }
     return ''
   }
+
+  /** Every required field has something in it: until then the save button stays in its disabled look. */
+  const filled =
+    (!isContact || Boolean(contactName.trim())) &&
+    drafts.every((d) => (d.type === AddressType.Bank ? d.holder.trim() && d.iban.trim() : d.address.trim()))
 
   const handleSave = () => {
     const problem = validate()
@@ -267,7 +272,13 @@ export default function AddressBookForm() {
         </Padded>
       </Content>
       <ButtonsOnBottom>
-        <AppButton label={saveLabel} onClick={handleSave} testId='address-book-save' />
+        <AppButton
+          label={saveLabel}
+          onClick={handleSave}
+          icon={<CheckIcon />}
+          disabled={!filled}
+          testId='address-book-save'
+        />
       </ButtonsOnBottom>
 
       <SelectSheet

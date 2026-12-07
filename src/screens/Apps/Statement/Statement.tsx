@@ -23,7 +23,7 @@ import Header from '../../../components/Header'
 import Loading from '../../../components/Loading'
 import Padded from '../../../components/Padded'
 import SheetModal from '../../../components/SheetModal'
-import { AppButton, FieldRow, Glyph, SelectorChevron, SHEET_PADDING, SheetHeader } from '../shared'
+import { AppButton, CheckIcon, FieldRow, Glyph, SelectorChevron, SHEET_PADDING, SheetHeader } from '../shared'
 import './Statement.css'
 
 type Picker = 'start' | 'end' | 'assets' | null
@@ -267,7 +267,7 @@ function AssetFilterSheet({ isOpen, options, selected, onConfirm, onClose }: Ass
           label={t('apps.statement.confirm')}
           onClick={() => onConfirm(draft)}
           disabled={draft.length === 0}
-          icon={<Glyph src='/images/icons/figma/check-small.svg' box={16} />}
+          icon={<CheckIcon />}
           testId='statement-confirm-assets'
         />
       </div>
@@ -405,7 +405,7 @@ function DatePickerSheet({ isOpen, title, value, min, max, onConfirm, onClose }:
         <AppButton
           label={t('apps.statement.confirm')}
           onClick={() => onConfirm(selected)}
-          icon={<Glyph src='/images/icons/figma/check-small.svg' box={16} />}
+          icon={<CheckIcon />}
           testId='statement-confirm-date'
         />
       </div>

@@ -459,14 +459,22 @@
             "converting": "Converting"
         },
         "settings": {
-            "title": "POS settings",
+            "title": "POS Settings",
             "payout": "Payout currency",
-            "bank": "Bank account",
-            "language": "Language",
-            "currency": "Display currency",
-            "more": "More settings",
-            "history": "Payment history",
+            "bank": "Bank Account Details",
+            "language": "POS Language",
+            "currency": "Change Currency",
+            "more": "General Settings",
+            "history": "Payment History",
             "notSet": "Not set"
+        },
+        "popup": {
+            "scan": "Scan QR code",
+            "confirmed": "Payment confirmed",
+            "denied": "Payment denied",
+            "partial": "Payment partial",
+            "overpaid": "Over payment",
+            "gotIt": "Got it!"
         }
     },
     "wirexCard": {
