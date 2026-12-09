@@ -576,7 +576,9 @@
             "createHelp": "Your card account will be linked to this wallet.",
             "email": "E-mail",
             "country": "Country of residence",
-            "countryPlaceholder": "2-letter code, e.g. GB",
+            "countryPlaceholder": "Select your country",
+            "countrySearch": "Search countries",
+            "countryNoResults": "No matching countries",
             "countryHelp": "Country of residence can't be changed later.",
             "pep": "I am a politically exposed person (PEP)",
             "pepHelp": "A PEP holds, or has held, a prominent public role, or is a close family member or associate of someone who does.",
@@ -589,6 +591,7 @@
             "busyCreate": "Creating your Wirex account…",
             "passwordHelpCreate": "Required to create your card account: it unlocks the key that owns it. Your card account will be linked to this wallet.",
             "emailPlaceholder": "name@example.com",
+            "emailFromKyc": "Pre-filled from your verified account. You can change it.",
             "showPassword": "Show password",
             "hidePassword": "Hide password"
         },
