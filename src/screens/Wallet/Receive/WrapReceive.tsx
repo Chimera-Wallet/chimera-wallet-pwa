@@ -15,7 +15,6 @@ import FlexCol from '../../../components/FlexCol'
 import Button from '../../../components/Button'
 import ButtonsOnBottom from '../../../components/ButtonsOnBottom'
 import ErrorMessage from '../../../components/Error'
-import Input from '../../../components/Input'
 import InfoContainer from '../../../components/InfoContainer'
 import { InfoLine } from '../../../components/Info'
 import ReceiveAddress from '../../../components/ReceiveAddress'
@@ -25,7 +24,6 @@ import { NavigationContext, Pages } from '../../../providers/navigation'
 import { FlowContext } from '../../../providers/flow'
 import { WalletContext } from '../../../providers/wallet'
 import { TxResultContext } from '../../../providers/txResult'
-import { getReceivingAddresses } from '../../../lib/asp'
 import { extractError } from '../../../lib/error'
 import { consoleError } from '../../../lib/logs'
 import { prettyAssetAmount, requireAssetConfig } from '../../../lib/assets'
@@ -66,7 +64,6 @@ export default function WrapReceive() {
   const { notifyResult } = useContext(TxResultContext)
 
   const [receiver, setReceiver] = useState<string>(wrapRecvInfo?.receiver ?? '')
-  const [sender, setSender] = useState<string>(wrapRecvInfo?.sender ?? '')
   const [quoteId, setQuoteId] = useState<string | undefined>(wrapRecvInfo?.quote?.id)
   const tracked = useSyncExternalStore(subscribeWrapDeposits, () => getWrapDeposit(quoteId))
   // A quote from before tracking existed isn't in the store; show it as it was.
@@ -77,6 +74,7 @@ export default function WrapReceive() {
 
   const chain = wrapRecvInfo ? requireSourceChain(wrapRecvInfo.chainId) : undefined
   const assetConfig = wrapRecvInfo ? requireAssetConfig(wrapRecvInfo.assetSymbol) : undefined
+  const hasFlow = Boolean(wrapRecvInfo)
   
   const {t} = useTranslation()
 
@@ -85,28 +83,31 @@ export default function WrapReceive() {
     if (!wrapRecvInfo) navigate(Pages.ReceiveAmount)
   }, [wrapRecvInfo])
 
-  if (!wrapRecvInfo || !chain || !assetConfig) return <Loading text={t('common.general.loading')} />
-
-  const precision = assetConfig.precision
-
   // Load the Arkade receiving address (mint destination).
   useEffect(() => {
-    if (!svcWallet || receiver) return
-    getReceivingAddresses(svcWallet)
-      .then(({ offchainAddr }) => setReceiver(offchainAddr))
+    if (!hasFlow || !svcWallet || receiver) return
+    let active = true
+    svcWallet.getAddress()
+      .then((address) => {
+        if (active) setReceiver(address)
+      })
       .catch((err) => {
+        if (!active) return
         consoleError(err, 'error getting ark address')
         setError(extractError(err))
       })
-  }, [svcWallet])
+    return () => {
+      active = false
+    }
+  }, [svcWallet, receiver, hasFlow])
 
   // Follow the quote's progress. WrapDepositTracking polls it in the
   // background (so the transaction list shows it as pending after this screen
   // closes); this only reacts to what it stores.
   const notifiedRef = useRef(false)
   useEffect(() => {
-    if (!quote) return
-    if (wrapRecvInfo.quote !== quote) setWrapRecvInfo({ ...wrapRecvInfo, sender, receiver, quote })
+    if (!quote || !wrapRecvInfo) return
+    if (wrapRecvInfo.quote !== quote) setWrapRecvInfo({ ...wrapRecvInfo, receiver, quote })
     if (quote.status === 'completed' && !notifiedRef.current) {
       notifiedRef.current = true
       setCompleted(true)
@@ -114,27 +115,23 @@ export default function WrapReceive() {
     }
   }, [quote?.id, quote?.status])
 
+  if (!wrapRecvInfo || !chain || !assetConfig) return <Loading text={t('common.general.loading')} />
+
+  const precision = assetConfig.precision
+
   const handleCreateQuote = async () => {
-    if (!chain.isValidAddress(sender)) {
-      setError(t('errors.receive.wrapService.validAddress', {name: chain.name}))
-      return
-    }
-    if (!receiver) {
-      setError(t('errors.receive.wrapService.arkadeRcvAddress'))
-      return
-    }
+    if (!receiver || loading) return
     try {
       setLoading(true)
       setError('')
       const created = await createWrapQuote({
         chain: wrapRecvInfo.chainId,
         ticker: wrapRecvInfo.ticker,
-        sender: sender.trim(),
         receiver,
       })
       saveWrapDeposit({ assetSymbol: wrapRecvInfo.assetSymbol, createdAt: Date.now(), quote: created })
       setQuoteId(created.id)
-      setWrapRecvInfo({ ...wrapRecvInfo, sender: sender.trim(), receiver, quote: created })
+      setWrapRecvInfo((prev) => (prev === wrapRecvInfo ? { ...prev, receiver, quote: created } : prev))
     } catch (err) {
       setError(extractError(err))
       notifyResult(false, t('errors.receive.wrapService.failedWrapQuote'))
@@ -172,24 +169,17 @@ export default function WrapReceive() {
           <FlexCol gap='1rem'>
             <ErrorMessage error={Boolean(error)} text={error} />
 
-            {!quote ? (
-              <>
-                <Input
-                  label={t('common.notifications.wrapService.ownAddress', {name: chain.name})}
-                  value={sender}
-                  onChange={setSender}
-                  placeholder={chain.addressPlaceholder}
-                />
-              </>
-            ) : (
+            {quote ? (
               <>
                 <InfoContainer>
                   <InfoLine compact text={t(statusLabel(quote.status))} />
-                  <InfoLine
-                    compact
-                    color='orange'
-                    text={t('common.notifications.wrapService.expiry', {ticker: wrapRecvInfo.ticker, name: chain.name})}
-                  />
+                  {quote.status === 'pending' ? (
+                    <InfoLine
+                      compact
+                      color='orange'
+                      text={t('common.notifications.wrapService.expiry', {ticker: wrapRecvInfo.ticker, name: chain.name})}
+                    />
+                  ) : null}
                   {minAmount > BigInt(0) ? (
                     <InfoLine
                       compact
@@ -243,15 +233,15 @@ export default function WrapReceive() {
                     />
                   ) : null}
                 </InfoContainer>
-                <ReceiveAddress value={quote.treasury} />
+                {quote.status === 'pending' ? <ReceiveAddress value={quote.treasury} /> : null}
               </>
-            )}
+            ) : null}
           </FlexCol>
         </Padded>
       </Content>
       <ButtonsOnBottom>
         {!quote ? (
-          <Button label={loading ? t('common.general.reserving') : t('common.notifications.wrapService.getDepositAddress')} onClick={handleCreateQuote} disabled={loading || !sender} />
+          <Button label={loading ? t('common.general.reserving') : t('common.notifications.wrapService.getDepositAddress')} onClick={handleCreateQuote} disabled={loading || !receiver} />
         ) : (
           <Button label={t('common.general.done')} onClick={() => navigate(Pages.Wallet)} secondary />
         )}

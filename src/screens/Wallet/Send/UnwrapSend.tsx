@@ -24,7 +24,7 @@ import { NavigationContext, Pages } from '../../../providers/navigation'
 import { FlowContext, type UnwrapSendInfo } from '../../../providers/flow'
 import { WalletContext } from '../../../providers/wallet'
 import { TxResultContext } from '../../../providers/txResult'
-import { getReceivingAddresses, sendAssets } from '../../../lib/asp'
+import { sendAssets } from '../../../lib/asp'
 import { extractError } from '../../../lib/error'
 import { consoleError } from '../../../lib/logs'
 import {
@@ -67,7 +67,6 @@ export default function UnwrapSend() {
   const sendingRef = useRef(false)
   const notifiedQuote = useRef<string>()
 
-  const sender = unwrapSendInfo?.sender ?? ''
   const amount = unwrapSendInfo?.amount ?? BigInt(0)
   const quote = unwrapSendInfo?.quote
   const txid = unwrapSendInfo?.txid
@@ -86,31 +85,13 @@ export default function UnwrapSend() {
     step === 'amount' &&
     !depositStarted &&
     !sending &&
-    Boolean(sender && receiverSet) &&
+    Boolean(receiverSet) &&
     (!quote || quote.status === 'expired')
   const awaitingQuote = needsQuote && quoteRequest !== 'failed'
 
   useEffect(() => {
     if (!unwrapSendInfo) navigate(Pages.SendForm)
   }, [unwrapSendInfo, navigate])
-
-  useEffect(() => {
-    if (!svcWallet || sender) return
-    let active = true
-    getReceivingAddresses(svcWallet)
-      .then(({ offchainAddr }) => {
-        if (!active) return
-        setUnwrapSendInfo((prev) => (prev ? { ...prev, sender: offchainAddr } : prev))
-      })
-      .catch((err) => {
-        if (!active) return
-        consoleError(err, 'error getting ark address')
-        setError(extractError(err))
-      })
-    return () => {
-      active = false
-    }
-  }, [svcWallet, sender, setUnwrapSendInfo])
 
   // The minimum unwrap amount only comes with a quote, so reserve one as soon as
   // the destination is set. handleSend still refreshes it before funding.
@@ -119,7 +100,7 @@ export default function UnwrapSend() {
     const { chainId, ticker, receiver: destination } = unwrapSendInfo
     let active = true
     setQuoteRequest('loading')
-    createUnwrapQuote({ chain: chainId, ticker, sender, receiver: destination })
+    createUnwrapQuote({ chain: chainId, ticker, receiver: destination })
       .then((created) => {
         if (!active) return
         setQuoteRequest('idle')
@@ -137,7 +118,7 @@ export default function UnwrapSend() {
       active = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [needsQuote, sender, receiverSet, unwrapSendInfo?.chainId, unwrapSendInfo?.ticker, setUnwrapSendInfo])
+  }, [needsQuote, receiverSet, unwrapSendInfo?.chainId, unwrapSendInfo?.ticker, setUnwrapSendInfo])
 
   // Pause polling during funding so an older response cannot race the send.
   useEffect(() => {
@@ -196,7 +177,7 @@ export default function UnwrapSend() {
   const handleSend = async () => {
     if (sendingRef.current || sending || depositStarted) return
     if (!svcWallet) return setError(t('errors.send.wallet.notReady'))
-    if (!sender) return setError(t('errors.send.arkade.addressUnable'))
+    if (!receiverSet) return setError(t('errors.send.chain.invalidAddress', { chain: chain.name }))
     if (!assetId) return setError(t('errors.general.missingAsset'))
     if (amount <= BigInt(0)) return setError(t('errors.general.missingAmount'))
     if (amount > availableBalance) return setError(t('errors.funds.insufficient'))
@@ -223,7 +204,6 @@ export default function UnwrapSend() {
         currentQuote = await createUnwrapQuote({
           chain: unwrapSendInfo.chainId,
           ticker: unwrapSendInfo.ticker,
-          sender,
           receiver: unwrapSendInfo.receiver,
         })
       }
@@ -460,7 +440,7 @@ export default function UnwrapSend() {
               sending ||
               awaitingQuote ||
               !svcWallet ||
-              !sender ||
+              !receiverSet ||
               !assetId ||
               amount <= BigInt(0) ||
               insufficientFunds ||

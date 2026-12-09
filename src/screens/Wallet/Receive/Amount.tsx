@@ -315,7 +315,6 @@ export default function ReceiveAmount() {
                     chainId: choice as SourceChainId,
                     ticker: option.ticker,
                     receiver: recvInfo.offchainAddr ?? '',
-                    sender: '',
                   })
                   navigate(Pages.WrapReceive)
                 }}
