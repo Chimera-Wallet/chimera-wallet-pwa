@@ -1,5 +1,5 @@
 import { useContext } from 'react'
-import { getPosSettings } from '../../../lib/pos'
+import { getPosSettings, type PosFiatPayoutCurrency } from '../../../lib/pos'
 import { NavigationContext, Pages } from '../../../providers/navigation'
 import PayoutSetup from './PayoutSetup'
 import PosTerminal from './Terminal'
@@ -21,5 +21,12 @@ export default function AppPos() {
 /** Payout currency / bank account setup — from onboarding, the terminal or POS settings. */
 export function AppPosPayout() {
   const { goBack, navigationData } = useContext(NavigationContext)
-  return <PayoutSetup editBank={navigationData?.step === 'bank'} onBack={goBack} onDone={goBack} />
+  return (
+    <PayoutSetup
+      editBank={navigationData?.step === 'bank'}
+      initialCurrency={navigationData?.currency as PosFiatPayoutCurrency | undefined}
+      onBack={goBack}
+      onDone={goBack}
+    />
+  )
 }
