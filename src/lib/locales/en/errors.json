@@ -43,7 +43,6 @@
         },
         "arkade": {
             "address": "Selected method requires an Arkade address",
-            "addressUnable": "Unable to get your Arkade address",
             "type": "Selected method requires a different address type",
             "server": "Ark server unreachable",
             "lnurl": "LNURL does not support Ark payments",
@@ -106,8 +105,6 @@
             "failedRefresh": "Failed to refresh order"
         },
         "wrapService": {
-            "validAddress": "Enter a valid {{name}} address",
-            "arkadeRcvAddress": "Unable to get your Arkade receiving address",
             "failedWrapQuote": "Failed to create wrap quote"
         }
     },

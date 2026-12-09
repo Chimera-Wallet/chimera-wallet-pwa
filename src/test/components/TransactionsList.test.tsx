@@ -56,7 +56,6 @@ describe('TransactionsList', () => {
         type: 'wrap',
         chain: 'ethereum',
         ticker: 'USDT',
-        sender: '0xsender',
         receiver: 'ark1receiver',
         treasury: '0xtreasury',
         status: 'deposited',

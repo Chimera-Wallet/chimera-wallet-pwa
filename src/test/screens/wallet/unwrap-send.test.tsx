@@ -17,7 +17,6 @@ const initialInfo: UnwrapSendInfo = {
   assetSymbol: 'USDT',
   chainId: 'ethereum',
   ticker: 'USDT',
-  sender: 'ark1sender',
   receiver: '',
 }
 const send = vi.fn()
@@ -91,7 +90,6 @@ beforeEach(() => {
     type: 'unwrap',
     chain: 'ethereum',
     ticker: 'USDT-CX',
-    sender: initialInfo.sender,
     receiver: destination,
     treasury: 'ark1treasury',
     status: 'pending',
@@ -142,7 +140,6 @@ describe('Send to chains', () => {
     expect(bridge.createUnwrapQuote).toHaveBeenCalledExactlyOnceWith({
       chain: 'ethereum',
       ticker: 'USDT',
-      sender: initialInfo.sender,
       receiver: destination,
     })
     expect(send).not.toHaveBeenCalled()
@@ -211,7 +208,6 @@ describe('Send to chains', () => {
     expect(bridge.createUnwrapQuote).toHaveBeenCalledWith({
       chain: chainId,
       ticker: option.ticker,
-      sender: initialInfo.sender,
       receiver,
     })
     expect(send).toHaveBeenCalledExactlyOnceWith({

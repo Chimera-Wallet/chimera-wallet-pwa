@@ -803,7 +803,6 @@ export default function SendForm() {
                     assetSymbol: symbol,
                     chainId: choice as SourceChainId,
                     ticker: option.ticker,
-                    sender: '',
                     receiver: option.chain.isValidAddress(pasted) ? pasted : '',
                   })
                   navigate(Pages.UnwrapSend)
