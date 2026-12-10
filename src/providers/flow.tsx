@@ -83,8 +83,6 @@ export interface WrapRecvInfo {
   ticker: string
   // Arkade address that receives the minted wrapped asset.
   receiver: string
-  // Source-chain address the user will deposit from.
-  sender: string
   quote?: WrapQuote
 }
 
@@ -93,8 +91,6 @@ export interface UnwrapSendInfo {
   assetSymbol: string
   chainId: SourceChainId
   ticker: string
-  // Arkade address that deposits the wrapped asset.
-  sender: string
   // Destination-chain address that receives the payout.
   receiver: string
   // Amount of the wrapped asset to send, in its smallest base unit.
@@ -162,7 +158,7 @@ interface FlowContextProps {
   setBankSendInfo: (arg0: BankSendInfo) => void
   setBankStatusOrder: (order: BankOrder | undefined) => void
   setCurrentBankOrderType: (type: BankOrderType | undefined) => void
-  setWrapRecvInfo: (arg0: WrapRecvInfo | undefined) => void
+  setWrapRecvInfo: (arg0: SetStateAction<WrapRecvInfo | undefined>) => void
   setUnwrapSendInfo: (arg0: SetStateAction<UnwrapSendInfo | undefined>) => void
 }
 

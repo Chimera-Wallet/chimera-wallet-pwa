@@ -38,7 +38,6 @@
     },
     "arkade": {
       "address": "La méthode sélectionnée nécessite une adresse Arkade",
-      "addressUnable": "Impossible d'obtenir votre adresse Arkade",
       "type": "La méthode sélectionnée nécessite un autre type d'adresse",
       "server": "Serveur Ark inaccessible",
       "lnurl": "LNURL ne prend pas en charge les paiements Ark",
@@ -99,8 +98,6 @@
       "failedRefresh": "Impossible d'actualiser la commande"
     },
     "wrapService": {
-      "validAddress": "Saisissez une adresse {{name}} valide",
-      "arkadeRcvAddress": "Impossible d'obtenir votre adresse de réception Arkade",
       "failedWrapQuote": "Impossible de créer une cotation d'encapsulation"
     }
   },

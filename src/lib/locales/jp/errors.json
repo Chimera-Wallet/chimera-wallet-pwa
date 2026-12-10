@@ -38,7 +38,6 @@
     },
     "arkade": {
       "address": "選択された方法にはArkadeアドレスが必要です",
-      "addressUnable": "Arkadeアドレスを取得できません",
       "type": "選択された方法には別のアドレスタイプが必要です",
       "server": "Arkサーバーに接続できません",
       "lnurl": "LNURLはArk支払いをサポートしていません",
@@ -99,8 +98,6 @@
       "failedRefresh": "注文の更新に失敗しました"
     },
     "wrapService": {
-      "validAddress": "有効な {{name}} アドレスを入力してください",
-      "arkadeRcvAddress": "Arkade受信アドレスを取得できません",
       "failedWrapQuote": "ラップ見積もりの作成に失敗しました"
     }
   },

@@ -244,7 +244,6 @@ export default function Wallet() {
         assetSymbol: symbol,
         chainId: choice as SourceChainId,
         ticker: option.ticker,
-        sender: '',
         receiver: '',
       })
       navigate(Pages.UnwrapSend)
@@ -254,7 +253,6 @@ export default function Wallet() {
         chainId: choice as SourceChainId,
         ticker: option.ticker,
         receiver: '',
-        sender: '',
       })
       navigate(Pages.WrapReceive)
     }
