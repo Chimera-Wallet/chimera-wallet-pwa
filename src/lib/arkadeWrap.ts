@@ -4,9 +4,9 @@
 // request a quote (wrap or unwrap), deposit funds to the returned treasury
 // address, and poll the quote until it reaches the `completed` state.
 //
-// Wrap:   deposit native/token on a source chain (sender) -> receive the
+// Wrap:   deposit native/token on a source chain -> receive the
 //         equivalent Arkade-native asset (receiver = Arkade address).
-// Unwrap: deposit the wrapped Arkade asset (sender = Arkade address) -> receive
+// Unwrap: deposit the wrapped Arkade asset -> receive
 //         the underlying native/token on the destination chain (receiver).
 //
 // Docs: https://api.arkadewrap.com/docs/  (spec: /docs/openapi.json)
@@ -81,7 +81,6 @@ export type WrapStatus = 'pending' | 'deposited' | 'processing' | 'completed' | 
 export interface WrapQuoteRequest {
   chain: SourceChainId
   ticker: string
-  sender: string
   receiver: string
 }
 
@@ -91,9 +90,8 @@ export interface WrapQuote {
   type: WrapType
   chain: string
   ticker: string
-  sender: string
   receiver: string
-  /** Treasury address the sender must deposit to in order to fulfill this quote. */
+  /** Quote-specific address to deposit to. */
   treasury: string
   status: WrapStatus
   /** Observed deposit amount in the asset's smallest base unit (decimal string). */
@@ -144,7 +142,7 @@ export const isTerminalWrapStatus = (status: WrapStatus): boolean => {
 
 /**
  * Create a wrap quote: reserves a treasury deposit address on the source chain.
- * Deposit the asset from `sender` to the returned `treasury` before `expiry` to
+ * Deposit the asset to the returned `treasury` before `expiry` to
  * mint the equivalent Arkade-native asset to `receiver`.
  */
 export const createWrapQuote = async (payload: WrapQuoteRequest): Promise<WrapQuote> => {
@@ -167,7 +165,7 @@ export const toWrappedTicker = (ticker: string): string =>
 /**
  * Create an unwrap quote: burn the wrapped Arkade asset and receive the
  * underlying native/token on the destination chain. Deposit the wrapped asset
- * from `sender` (Arkade address) to the returned `treasury` (Arkade address).
+ * to the returned `treasury` (Arkade address).
  */
 export const createUnwrapQuote = async (payload: WrapQuoteRequest): Promise<WrapQuote> => {
   const response = await fetch(`${getArkadeWrapBaseUrl()}/unwrap`, {
