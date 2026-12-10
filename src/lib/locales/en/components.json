@@ -203,5 +203,27 @@
     "save": "Save note",
     "clear": "Remove note",
     "txPlaceholder": "Add a reference for this transaction"
+  },
+  "send": {
+    "selectNetwork": "Select sending network",
+    "search": "Search",
+    "transferTime": "Transfer Time",
+    "feesAmount": "Fees Amount",
+    "step": "Step {{current}}/{{total}}"
+  },
+  "receive": {
+    "selectNetwork": "Select deposit network",
+    "sendToAddress": "Send {{ticker}} to this address",
+    "paste": "Paste",
+    "edit": "Edit",
+    "senderHint": "We use this address to recognise your deposit. You'll get the deposit address in the next step."
+  },
+  "networkNames": {
+    "ark": "ARK",
+    "arkSelected": "ARKADE",
+    "nativeChain": "Native Chain",
+    "lightning": "Lightning Network",
+    "bank": "Bank Transfer",
+    "chain": "{{name}} Network"
   }
 }
