@@ -57,6 +57,7 @@ import AppSwapOrderDetails from '../screens/Apps/Swap/OrderDetails'
 import AppAddressBook from '../screens/Apps/AddressBook/Index'
 import AppAddressBookForm from '../screens/Apps/AddressBook/Form'
 import AppAddressBookContact from '../screens/Apps/AddressBook/ContactDetail'
+import AppAddressBookBankAccount from '../screens/Apps/AddressBook/BankAccount'
 import AppPos, { AppPosPayout } from '../screens/Apps/Pos/Index'
 import AppPosPayment from '../screens/Apps/Pos/Payment'
 import AppPosStatus from '../screens/Apps/Pos/Status'
@@ -92,6 +93,7 @@ export enum Pages {
   AppAddressBook,
   AppAddressBookForm,
   AppAddressBookContact,
+  AppAddressBookBankAccount,
   AppPos,
   AppPosPayout,
   AppPosPayment,
@@ -168,6 +170,7 @@ const pageTab: Record<Pages, Tabs> = {
   [Pages.AppAddressBook]: Tabs.Apps,
   [Pages.AppAddressBookForm]: Tabs.Apps,
   [Pages.AppAddressBookContact]: Tabs.Apps,
+  [Pages.AppAddressBookBankAccount]: Tabs.Apps,
   [Pages.AppPos]: Tabs.Apps,
   [Pages.AppPosPayout]: Tabs.Apps,
   [Pages.AppPosPayment]: Tabs.Apps,
@@ -279,6 +282,8 @@ export const pageComponent = (page: Pages, navigationData?: Record<string, unkno
       return <AppAddressBookForm />
     case Pages.AppAddressBookContact:
       return <AppAddressBookContact />
+    case Pages.AppAddressBookBankAccount:
+      return <AppAddressBookBankAccount />
     case Pages.AppPos:
       return <AppPos />
     case Pages.AppPosPayout:

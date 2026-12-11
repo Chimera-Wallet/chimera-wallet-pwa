@@ -38,7 +38,6 @@
     },
     "arkade": {
       "address": "所选方式需要 Arkade 地址",
-      "addressUnable": "无法获取您的 Arkade 地址",
       "type": "所选方式需要其他类型的地址",
       "server": "无法连接 Ark 服务器",
       "lnurl": "LNURL 不支持 Ark 支付",
@@ -99,8 +98,6 @@
       "failedRefresh": "刷新订单失败"
     },
     "wrapService": {
-      "validAddress": "请输入有效的 {{name}} 地址",
-      "arkadeRcvAddress": "无法获取您的 Arkade 收款地址",
       "failedWrapQuote": "创建封装报价失败"
     }
   },

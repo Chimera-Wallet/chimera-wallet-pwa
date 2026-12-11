@@ -53,17 +53,19 @@ interface PayoutSetupProps {
   onDone: () => void
   /** Open straight on the bank account step, to edit the saved account. */
   editBank?: boolean
+  /** Open straight on this fiat currency's setup (from the POS settings currency cards). */
+  initialCurrency?: PosFiatPayoutCurrency
 }
 
-export default function PayoutSetup({ onBack, onDone, editBank = false }: PayoutSetupProps) {
+export default function PayoutSetup({ onBack, onDone, editBank = false, initialCurrency }: PayoutSetupProps) {
   const { t } = useTranslation()
   const { navigate } = useContext(NavigationContext)
 
   const saved = useMemo(getPosSettings, [])
-  const initialStep: Step = editBank ? 'bank' : 'currency'
+  const initialStep: Step = editBank ? 'bank' : initialCurrency ? 'kyc' : 'currency'
   const [step, setStep] = useState<Step>(initialStep)
   const [currency, setCurrency] = useState<PosFiatPayoutCurrency>(
-    isFiatPayout(saved.payoutCurrency) ? saved.payoutCurrency : 'EUR',
+    initialCurrency ?? (isFiatPayout(saved.payoutCurrency) ? saved.payoutCurrency : 'EUR'),
   )
   const [circuit, setCircuit] = useState<BankCircuit>(() =>
     saved.circuit && getSupportedCircuits(currency).includes(saved.circuit) ? saved.circuit : getDefaultCircuit(currency),

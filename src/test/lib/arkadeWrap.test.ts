@@ -21,7 +21,6 @@ const sampleQuote: WrapQuote = {
   type: 'wrap',
   chain: 'ethereum',
   ticker: 'USDT',
-  sender: '0x742d35cc6634c0532925a3b844bc9e7595f0beb1',
   receiver: 'ark1qexample',
   treasury: '0x00000000000000000000000000000000deadbeef',
   status: 'pending',
@@ -50,14 +49,13 @@ describe('arkadeWrap API client', () => {
     const result = await createWrapQuote({
       chain: 'ethereum',
       ticker: 'USDT',
-      sender: sampleQuote.sender,
       receiver: sampleQuote.receiver,
     })
     expect(result).toEqual(sampleQuote)
     const [url, init] = fetchMocker.mock.calls[0]
     expect(url).toBe(`${STAGING_URL}/wrap`)
     expect(init?.method).toBe('POST')
-    expect(JSON.parse(init?.body as string)).toMatchObject({ chain: 'ethereum', ticker: 'USDT' })
+    expect(JSON.parse(init?.body as string)).toEqual({ chain: 'ethereum', ticker: 'USDT', receiver: sampleQuote.receiver })
   })
 
   it('creates an unwrap quote via POST /unwrap', async () => {
@@ -65,19 +63,18 @@ describe('arkadeWrap API client', () => {
     const result = await createUnwrapQuote({
       chain: 'tron',
       ticker: 'USDT',
-      sender: sampleQuote.receiver,
       receiver: 'TSomeTronAddress',
     })
     expect(result.type).toBe('unwrap')
     const [url, init] = fetchMocker.mock.calls[0]
     expect(url).toBe(`${STAGING_URL}/unwrap`)
     // unwrap names the wrapped Arkade asset, not the native one
-    expect(JSON.parse(init?.body as string)).toMatchObject({ chain: 'tron', ticker: 'USDT-CX' })
+    expect(JSON.parse(init?.body as string)).toEqual({ chain: 'tron', ticker: 'USDT-CX', receiver: 'TSomeTronAddress' })
   })
 
   it('does not double-suffix an already wrapped unwrap ticker', async () => {
     fetchMocker.mockResponseOnce(JSON.stringify({ ...sampleQuote, type: 'unwrap' }))
-    await createUnwrapQuote({ chain: 'ethereum', ticker: 'ETH-CX', sender: sampleQuote.receiver, receiver: '0x0' })
+    await createUnwrapQuote({ chain: 'ethereum', ticker: 'ETH-CX', receiver: '0x0' })
     const [, init] = fetchMocker.mock.calls[0]
     expect(JSON.parse(init?.body as string)).toMatchObject({ ticker: 'ETH-CX' })
   })
@@ -97,7 +94,7 @@ describe('arkadeWrap API client', () => {
       { status: 400 },
     )
     await expect(
-      createWrapQuote({ chain: 'ethereum', ticker: 'FOO', sender: '0x0', receiver: 'ark1q' }),
+      createWrapQuote({ chain: 'ethereum', ticker: 'FOO', receiver: 'ark1q' }),
     ).rejects.toThrow('Unsupported wrap: ethereum/FOO')
   })
 
