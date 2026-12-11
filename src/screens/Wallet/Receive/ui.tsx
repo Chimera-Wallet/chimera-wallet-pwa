@@ -298,11 +298,23 @@ export function ReceiveHint({ text }: { text: string }) {
 // ─── Bank details ───────────────────────────────────────────────────────────
 
 /** "Field / IBAN", "Field / Reference Code", …: a read-only bank detail, copyable when asked. */
-export function CopyField({ label, value, copyable }: { label: string; value: string; copyable?: boolean }) {
+export function CopyField({
+  label,
+  value,
+  copyable,
+  badge,
+}: {
+  label: string
+  value: string
+  copyable?: boolean
+  /** A small pill in the top-right corner, e.g. "Required" */
+  badge?: string
+}) {
   const { copied, copy } = useCopy(value)
   if (!value) return null
   return (
-    <div className='v2-field v2-field--auto'>
+    <div className='v2-field v2-field--auto v2-copy-field'>
+      {badge ? <span className='v2-copy-field__badge'>{badge}</span> : null}
       <span className='v2-field__column'>
         <span className='v2-caption'>{label}</span>
         <span className='v2-label v2-copy-field__value'>{value}</span>

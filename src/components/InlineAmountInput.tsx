@@ -65,19 +65,37 @@ export default function InlineAmountInput({
   const assetPrecision = precision ?? assetInfo.precision
 
   const isAssetAmount = Boolean(onAssetAmountChange)
-  const assetRate = isAssetAmount ? getPriceData(asset).rate : 0
-  const showFiat = allowFiat && (!isAssetAmount || assetRate > 0)
+  const isBtc = asset === ASSETS.BTC.symbol
+  const assetRate = isAssetAmount || !isBtc ? getPriceData(asset).rate : 0
+  // Bank transfers of an asset other than bitcoin: what one whole unit of it
+  // costs in the bank currency. Asset prices come in the display currency, so
+  // cross over to the bank currency through bitcoin's price in both.
+  const btcInDisplayFiat = toFiat(Math.pow(10, ASSETS.BTC.precision))
+  const bankAssetRate =
+    isBankTransfer && !isBtc && assetRate > 0
+      ? activeCurrency.toLowerCase() === config.fiat.toLowerCase()
+        ? assetRate
+        : btcInDisplayFiat > 0
+          ? (assetRate * toCurrency(Math.pow(10, ASSETS.BTC.precision), activeCurrency)) / btcInDisplayFiat
+          : 0
+      : 0
+  const showFiat =
+    allowFiat &&
+    (isBankTransfer ? isBtc || bankAssetRate > 0 : isAssetAmount || !isBtc ? assetRate > 0 : true)
+  // The mode to fall back to when there's no conversion: a bank transfer is
+  // priced in its currency, anything else in the asset itself
+  const fallbackMode = isBankTransfer ? 'fiat' : 'crypto'
   // The base units this input last reported while typing in fiat, so a value
   // set from outside (a % shortcut) can be told apart from the user's own.
   const lastFiatEmit = useRef<bigint>()
 
-  // Back to entering the asset itself if fiat stops being offered
+  // Back to the one unit that needs no price if the conversion goes away
   useEffect(() => {
-    if (!showFiat && inputMode === 'fiat') {
+    if (!showFiat && inputMode !== fallbackMode) {
       setInputString('')
-      setInputMode('crypto')
+      setInputMode(fallbackMode)
     }
-  }, [showFiat, inputMode])
+  }, [showFiat, inputMode, fallbackMode])
 
   // A balance shortcut can replace the amount while the user is typing. Keep
   // their decimal text only while it still represents the controlled amount.
@@ -96,12 +114,16 @@ export default function InlineAmountInput({
   }, [initialDisplayValue, assetPrecision])
 
   const cryptoValue = isBankTransfer
-    ? fromCurrency(value, activeCurrency) / Math.pow(10, assetPrecision)
+    ? isBtc
+      ? fromCurrency(value, activeCurrency) / Math.pow(10, assetPrecision)
+      : bankAssetRate > 0
+        ? value / bankAssetRate
+        : 0
     : value / Math.pow(10, assetPrecision)
 
   const fiatValue = isBankTransfer
     ? value // For bank transfers, value IS the fiat amount
-    : isAssetAmount
+    : isAssetAmount || !isBtc
       ? cryptoValue * assetRate
       : toFiat(value)
 
@@ -149,14 +171,18 @@ export default function InlineAmountInput({
             // User entered fiat amount directly
             finalValue = numValue
           } else {
-            // User entered BTC, convert to fiat using real exchange rate
-            finalValue = toCurrency(Math.floor(numValue * Math.pow(10, assetPrecision)), activeCurrency)
+            // User entered the asset, convert to fiat at its exchange rate
+            finalValue = isBtc
+              ? toCurrency(Math.floor(numValue * Math.pow(10, assetPrecision)), activeCurrency)
+              : parseFloat((numValue * bankAssetRate).toFixed(2))
           }
         } else {
           // Regular crypto mode
           if (inputMode === 'fiat') {
-            // User entered fiat, convert to satoshis
-            finalValue = fromFiat(numValue)
+            // User entered fiat, convert to base units at the asset's price
+            finalValue = isBtc
+              ? fromFiat(numValue)
+              : Math.floor((numValue / assetRate) * Math.pow(10, assetPrecision))
           } else {
             // User entered crypto, convert to base units
             finalValue = Math.floor(numValue * Math.pow(10, assetPrecision))

@@ -22,8 +22,36 @@
   min-height: 64px;
 }
 
+.v2-copy-field {
+  position: relative;
+}
+
 .v2-copy-field__value {
   word-break: break-all;
+}
+
+/* Figma "Tag / Required": a 75x24 grey pill in the field's top-right, left of the copy icon */
+.v2-copy-field__badge {
+  align-items: center;
+  background: var(--v2-placeholder);
+  border-radius: 16px;
+  box-sizing: border-box;
+  color: white;
+  display: flex;
+  font-family: var(--v2-font);
+  font-size: 8px;
+  font-weight: 600;
+  height: 24px;
+  justify-content: center;
+  letter-spacing: 1px;
+  line-height: normal;
+  padding: 0 8px;
+  position: absolute;
+  right: 44px;
+  text-transform: uppercase;
+  top: 4px;
+  white-space: nowrap;
+  width: 75px;
 }
 
 /* ─── Cards ────────────────────────────────────────────────────────────── */

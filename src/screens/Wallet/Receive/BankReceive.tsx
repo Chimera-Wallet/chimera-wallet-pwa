@@ -255,7 +255,12 @@ export default function BankReceive() {
                   <CopyField label={t('components.bankDet.bicSwift')} value={bankDetails.bic ?? ''} copyable />
                   <CopyField label={t('components.bankDet.benef')} value={bankDetails.beneficiary ?? ''} />
                   <CopyField label={t('components.bankDet.name')} value={bankDetails.bank_name ?? ''} />
-                  <CopyField label={t('components.bankDet.refCode')} value={bankDetails.transfer_code} copyable />
+                  <CopyField
+                    label={t('components.bankDet.refCodeLabel')}
+                    value={bankDetails.transfer_code}
+                    badge={t('components.bankDet.req')}
+                    copyable
+                  />
                   <SendInfoBox
                     lines={[
                       { icon: 'info', text: t('components.bankDet.mustIncl') },

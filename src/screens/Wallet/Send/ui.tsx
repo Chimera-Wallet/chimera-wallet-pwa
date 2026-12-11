@@ -322,7 +322,7 @@ export function OptionSheet({ isOpen, onClose, onSelect, options, selected, titl
   }
 
   return (
-    <SheetModal isOpen={isOpen} onClose={close}>
+    <SheetModal isOpen={isOpen} onClose={close} flush>
       <div className='v2-sheet'>
         <p className='v2-sheet__title'>{title}</p>
         <div className='v2-sheet__list'>

@@ -294,7 +294,6 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding-bottom: 12px;
 }
 
 .v2-sheet__search {
