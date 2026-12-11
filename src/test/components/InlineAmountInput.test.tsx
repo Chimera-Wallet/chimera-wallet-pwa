@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import InlineAmountInput from '../../components/InlineAmountInput'
 import { ConfigContext } from '../../providers/config'
 import { FiatContext } from '../../providers/fiat'
+import { AssetPricesContext } from '../../providers/assetPrices'
 import { mockConfigContextValue, mockFiatContextValue } from '../screens/mocks'
 
 describe('InlineAmountInput', () => {
@@ -42,5 +43,40 @@ describe('InlineAmountInput', () => {
     )
 
     expect((screen.getByRole('spinbutton') as HTMLInputElement).value).toBe('0.00000000997')
+  })
+
+  const renderAsset = (rate: number, onAssetAmountChange = vi.fn(), variant: 'default' | 'v2' = 'v2') =>
+    render(
+      <ConfigContext.Provider value={mockConfigContextValue as any}>
+        <FiatContext.Provider value={mockFiatContextValue as any}>
+          <AssetPricesContext.Provider value={{ getPriceData: () => ({ rate }), loading: false }}>
+            <InlineAmountInput
+              variant={variant}
+              asset='USDT'
+              onAssetAmountChange={onAssetAmountChange}
+              onChange={() => {}}
+              precision={6}
+              value={0}
+            />
+          </AssetPricesContext.Provider>
+        </FiatContext.Provider>
+      </ConfigContext.Provider>,
+    )
+
+  it('offers the fiat toggle for a priced asset and converts fiat entry at its market price', () => {
+    const onAssetAmountChange = vi.fn()
+    renderAsset(0.9, onAssetAmountChange)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle between crypto and fiat' }))
+    fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '9' } })
+
+    // 9 fiat at 0.9 per USDT is 10 USDT, in 6-decimal base units
+    expect(onAssetAmountChange).toHaveBeenLastCalledWith(BigInt(10_000_000))
+    expect((screen.getByRole('spinbutton') as HTMLInputElement).value).toBe('9')
+  })
+
+  it('hides the fiat toggle for an asset without a market price', () => {
+    renderAsset(0)
+    expect(screen.queryByRole('button', { name: 'Toggle between crypto and fiat' })).not.toBeInTheDocument()
   })
 })

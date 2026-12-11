@@ -5,15 +5,10 @@ interface SheetModalProps {
   children?: React.ReactNode
   isOpen: boolean
   onClose: () => void
-  /**
-   * Replaces the default inner padding (20px sides, navbar slot + 2rem bottom).
-   * The open sheet covers the pill navbar, so designs that size the sheet to
-   * its content (e.g. Figma's 16px sides / 40px bottom) pass their own value.
-   */
-  padding?: string
+  flush?: boolean
 }
 
-export default function SheetModal({ children, isOpen, onClose, padding }: SheetModalProps) {
+export default function SheetModal({ children, isOpen, onClose, flush = false }: SheetModalProps) {
   const handleOpenChange = (open: boolean) => {
     if (!open) {
       hapticLight()
@@ -23,10 +18,11 @@ export default function SheetModal({ children, isOpen, onClose, padding }: Sheet
 
   return (
     <Drawer open={isOpen} onOpenChange={handleOpenChange}>
-      <DrawerContent className='mx-auto max-w-[640px]'>
+      {/* Flush sheets stack above the navbar (z-index 100) so it can't show through */}
+      <DrawerContent className={flush ? 'z-[110] mx-auto max-w-[640px]' : 'mx-auto max-w-[640px]'}>
         <div
-          className='w-full px-5 pb-[calc(2rem+env(safe-area-inset-bottom,0px))]'
-          style={padding ? { padding } : { paddingBottom: 'calc(var(--pill-navbar-slot, 0px) + 2rem)' }}
+          className='w-full px-5'
+          style={{ paddingBottom: flush ? '12px' : 'calc(var(--pill-navbar-slot, 0px) + 2rem)' }}
         >
           {children}
         </div>
