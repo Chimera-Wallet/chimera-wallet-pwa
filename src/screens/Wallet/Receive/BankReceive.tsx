@@ -19,9 +19,19 @@ import Info from '../../../components/Info'
 import TermsInfo from '../../../components/TermsInfo'
 import AssetSelector from '../../../components/AssetSelector'
 import NetworkSelector from '../../../components/NetworkSelector'
+import AssetNetworkSelector, { type AssetNetworkChoice } from '../../../components/AssetNetworkSelector'
 import InlineAmountInput from '../../../components/InlineAmountInput'
 import BankTransferValidationMessages from '../../../components/BankTransferValidation'
-import { BANK_TRANSFER_ASSET_LIST, requireAssetConfig, type AssetSymbol } from '../../../lib/assets'
+import {
+  ASSETS,
+  getAssetSymbolByAssetId,
+  getBankTransferAssetList,
+  getDisplayTicker,
+  getWrappedAssetId,
+  requireAssetConfig,
+  type AssetSymbol,
+} from '../../../lib/assets'
+import { assetSupportsWrap, requireAssetChainOption, type SourceChainId } from '../../../lib/sourceChains'
 import {
   TRANSFER_METHOD,
   TERMS_AND_CONDITIONS,
@@ -51,7 +61,8 @@ import { useTranslation } from 'react-i18next'
 
 export default function BankReceive() {
   const { navigate, goBack } = useContext(NavigationContext)
-  const { bankRecvInfo, setBankRecvInfo, recvInfo, setRecvInfo, setCurrentBankOrderType } = useContext(FlowContext)
+  const { bankRecvInfo, setBankRecvInfo, recvInfo, setRecvInfo, setWrapRecvInfo, setCurrentBankOrderType } =
+    useContext(FlowContext)
   const { svcWallet } = useContext(WalletContext)
   const { notifyResult } = useContext(TxResultContext)
   const { config } = useContext(ConfigContext)
@@ -59,8 +70,13 @@ export default function BankReceive() {
 
   const { t } = useTranslation()
 
-  // Asset and network state (matching ReceiveAmount layout)
-  const [selectedAsset, setSelectedAsset] = useState<AssetSymbol>('BTC')
+  // Asset and network state (matching ReceiveAmount layout). Starts on the
+  // asset the user came here with, if it can be bought by bank transfer.
+  const depositAssets = getBankTransferAssetList('buy')
+  const [selectedAsset, setSelectedAsset] = useState<AssetSymbol>(() => {
+    const fromFlow = recvInfo.assetId ? getAssetSymbolByAssetId(recvInfo.assetId) : undefined
+    return fromFlow && depositAssets.some((asset) => asset.symbol === fromFlow) ? fromFlow : 'BTC'
+  })
   const selectedMethod: TransferMethod = recvInfo.method ?? TRANSFER_METHOD.bank
 
   // Form state
@@ -102,6 +118,32 @@ export default function BankReceive() {
     }
     loadAddress()
   }, [svcWallet])
+
+  // Kept in the receive flow too, so switching to another network from here
+  // carries on with the same asset.
+  const handleAssetSelect = (symbol: AssetSymbol) => {
+    setSelectedAsset(symbol)
+    setRecvInfo((prev) => ({ ...prev, assetId: symbol === ASSETS.BTC.symbol ? undefined : getWrappedAssetId(symbol) }))
+  }
+
+  const handleNetworkChoice = (choice: AssetNetworkChoice | TransferMethod) => {
+    if (choice === TRANSFER_METHOD.bank) return
+    const symbol = requireAssetConfig(selectedAsset).symbol
+    if (choice === TRANSFER_METHOD.ark || !assetSupportsWrap(symbol, 'wrap')) {
+      setRecvInfo((prev) => ({ ...prev, method: choice as TransferMethod }))
+      navigate(Pages.ReceiveAmount)
+      return
+    }
+    // Native source chain -> Arkade Wrap flow, as from ReceiveAmount
+    const option = requireAssetChainOption(symbol, choice as SourceChainId, 'wrap')
+    setWrapRecvInfo({
+      assetSymbol: symbol,
+      chainId: choice as SourceChainId,
+      ticker: option.ticker,
+      receiver: recvInfo.offchainAddr ?? arkAddress,
+    })
+    navigate(Pages.WrapReceive)
+  }
 
   const handleCreateDeposit = async () => {
     if (!validation.canProceed) {
@@ -172,6 +214,8 @@ export default function BankReceive() {
   // Show order details if we have one
   if (order && bankDetails) {
     const DataView = bankDetails.payment_type === 'swift' ? SwiftDataView : SepaDataView
+    const orderAsset = order.asset || selectedAsset
+    const creditedAsset = orderAsset.toUpperCase() === ASSETS.BTC.symbol ? ASSETS.BTC.name : getDisplayTicker(orderAsset)
 
     return (
       <>
@@ -187,7 +231,7 @@ export default function BankReceive() {
             <FlexCol gap='1.5rem'>
               <Info color='blue' title={t('common.notifications.receive.bank.sendTransfer')}>
                 <TextSecondary>
-                  {t('common.notifications.receive.bank.transferDetails', {amount: prettyNumber(numAmount, 2), currency })}
+                  {t('common.notifications.receive.bank.transferDetails', {amount: prettyNumber(numAmount, 2), currency, asset: creditedAsset })}
                 </TextSecondary>
               </Info>
 
@@ -234,7 +278,7 @@ export default function BankReceive() {
 
             <div style={{ display: 'flex', justifyContent: 'center' , width: '100%'}}>
               <div style={{ width: '200px' }}>
-                <AssetSelector label = '' assets={BANK_TRANSFER_ASSET_LIST} selected={selectedAsset} onSelect={setSelectedAsset} showValue
+                <AssetSelector label = '' assets={depositAssets} selected={selectedAsset} onSelect={handleAssetSelect} showValue
                 style = {{
                          justifyContent: 'center',
                          width: '235px',
@@ -247,20 +291,27 @@ export default function BankReceive() {
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', width: '100', gap:'1rem'}}>
 
+            {assetSupportsWrap(requireAssetConfig(selectedAsset).symbol, 'wrap') ? (
+              <AssetNetworkSelector
+                assetSymbol={requireAssetConfig(selectedAsset).symbol}
+                mode='receive'
+                label=''
+                selected={TRANSFER_METHOD.bank}
+                onSelect={handleNetworkChoice}
+                style={{ borderRadius: '2.5rem' }}
+              />
+            ) : (
             <NetworkSelector
               assetSymbol={selectedAsset}
+              mode='receive'
               label=''
               selected={selectedMethod}
-              onSelect={(network) => {
-                if (network !== TRANSFER_METHOD.bank) {
-                  setRecvInfo({ ...recvInfo, method: network })
-                  navigate(Pages.ReceiveAmount)
-                }
-              }}
+              onSelect={handleNetworkChoice}
               style = {{
                 borderRadius : '2.5rem',
               }}
             />
+            )}
 
             {/* Currency Selection */}
             <FlexCol gap='0.5rem'>
