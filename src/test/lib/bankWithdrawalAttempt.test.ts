@@ -24,7 +24,8 @@ describe('bank withdrawal attempts', () => {
   })
 
   it('reads an attempt saved before other assets could be sold as a BTC one', () => {
-    const { asset: _asset, amount, ...legacy } = attempt
+    const legacy = { order: attempt.order, fundingAddress: attempt.fundingAddress, fundingState: attempt.fundingState }
+    const amount = attempt.amount
     localStorage.setItem('pending_bank_withdrawal', JSON.stringify({ ...legacy, amountSats: amount }))
 
     expect(getPendingBankWithdrawal()).toEqual({ ...legacy, asset: 'BTC', amount })
