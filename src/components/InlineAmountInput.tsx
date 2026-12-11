@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from 'react'
 import { ConfigContext } from '../providers/config'
 import { FiatContext } from '../providers/fiat'
+import { useBankUnitPrice } from '../hooks/useBankUnitPrice'
 import { prettyNumber } from '../lib/format'
 import { ASSETS, getDisplayTicker, type AssetSymbol, unitsToCents } from '../lib/assets'
 import CurrencySwapIcon from '../icons/CurrencySwap'
@@ -43,6 +44,7 @@ export default function InlineAmountInput({
 }: InlineAmountInputProps) {
   const { config } = useContext(ConfigContext)
   const { toFiat, fromFiat, toCurrency, fromCurrency } = useContext(FiatContext)
+  const bankUnitPrice = useBankUnitPrice()
 
   // Track whether user is entering in crypto or fiat
   const [inputMode, setInputMode] = useState<'crypto' | 'fiat'>('crypto')
@@ -70,9 +72,18 @@ export default function InlineAmountInput({
     )
   }, [initialDisplayValue, assetPrecision])
 
-  const cryptoValue = isBankTransfer
-    ? fromCurrency(value, activeCurrency) / Math.pow(10, assetPrecision)
-    : value / Math.pow(10, assetPrecision)
+  // A bank transfer of any asset but BTC is priced per whole unit in the bank
+  // currency (hooks/useBankUnitPrice). 0 = unknown.
+  const pricedPerUnit = isBankTransfer && asset !== ASSETS.BTC.symbol
+  const unitPrice = pricedPerUnit ? bankUnitPrice(asset, activeCurrency) : 0
+
+  const cryptoValue = pricedPerUnit
+    ? unitPrice
+      ? Number((value / unitPrice).toFixed(assetPrecision))
+      : 0
+    : isBankTransfer
+      ? fromCurrency(value, activeCurrency) / Math.pow(10, assetPrecision)
+      : value / Math.pow(10, assetPrecision)
 
   const fiatValue = isBankTransfer
     ? value // For bank transfers, value IS the fiat amount
@@ -111,6 +122,8 @@ export default function InlineAmountInput({
           if (inputMode === 'fiat') {
             // User entered fiat amount directly
             finalValue = numValue
+          } else if (pricedPerUnit) {
+            finalValue = Math.round(numValue * unitPrice * 100) / 100
           } else {
             // User entered BTC, convert to fiat using real exchange rate
             finalValue = toCurrency(Math.floor(numValue * Math.pow(10, assetPrecision)), activeCurrency)

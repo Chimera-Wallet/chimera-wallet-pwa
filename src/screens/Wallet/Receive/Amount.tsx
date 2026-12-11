@@ -323,6 +323,7 @@ export default function ReceiveAmount() {
             ) : (
             <NetworkSelector
               assetSymbol={requireAssetConfig(selectedAsset).symbol}
+              mode='receive'
               label=''
               selected={selectedMethod}
               onSelect={(network) => {

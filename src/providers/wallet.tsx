@@ -129,7 +129,14 @@ interface WalletContextProps {
   setAssetSwaps: (swaps: WalletAssetSwap[]) => void
   txs: Tx[]
   vtxos: { spendable: Vtxo[]; spent: Vtxo[] }
+  /** Everything the wallet holds in BTC, for display: includes boarding and
+   * recoverable funds and the sats under assets. Not what can be spent. */
   balance: WalletBalance['total']
+  /** BTC that can be spent offchain now (the SDK's `available`). It leaves out
+   * one dust carrier (the server's dust amount) while the wallet holds assets,
+   * so spending all of it can't take the sats the assets travel on. Use this,
+   * not `balance`, for max amounts and balance checks. */
+  spendableBalance: WalletBalance['available']
   assetBalances: WalletBalance['assets']
   assetMetadataCache: Map<string, CachedAssetDetails>
   setCacheEntry: (assetId: string, details: AssetDetails) => CachedAssetDetails
@@ -160,6 +167,7 @@ export const WalletContext = createContext<WalletContextProps>({
   vtxoManager: undefined,
   isLocked: () => Promise.resolve(true),
   balance: 0,
+  spendableBalance: 0,
   assetBalances: [],
   assetMetadataCache: new Map(),
   setCacheEntry: () => ({ cachedAt: 0 }) as CachedAssetDetails,
@@ -184,6 +192,7 @@ export const WalletProvider = ({ children }: { children: ReactNode }) => {
 
   const [txs, setTxs] = useState<Tx[]>([])
   const [balance, setBalance] = useState(0)
+  const [spendableBalance, setSpendableBalance] = useState(0)
   const [wallet, setWallet] = useState(() => readWalletFromStorage() ?? defaultWallet)
   const walletLoaded = true
   const [initialized, setInitialized] = useState<boolean>(false)
@@ -474,6 +483,7 @@ export const WalletProvider = ({ children }: { children: ReactNode }) => {
         if (details) setCacheEntry(assets[index].assetId, details)
       }
       setBalance(total)
+      setSpendableBalance(sdkBalance.available)
       setAssetBalances(assets)
       // Re-read until the explorer catches up. Usually the explorer seeing the
       // boarding spend fires a UTXO_UPDATE that reloads anyway, but a batch
@@ -972,6 +982,7 @@ export const WalletProvider = ({ children }: { children: ReactNode }) => {
         txs,
         setAssetSwaps,
         balance,
+        spendableBalance,
         assetBalances,
         assetMetadataCache: assetMetadataCache.current,
         setCacheEntry,

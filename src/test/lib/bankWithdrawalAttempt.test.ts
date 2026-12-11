@@ -9,7 +9,8 @@ import {
 const attempt = {
   order: { id: 'order-1' },
   fundingAddress: 'ark1fundingaddress',
-  amountSats: 50_000,
+  asset: 'USDT',
+  amount: 50_000,
   fundingState: 'funding' as const,
 } as BankWithdrawalAttempt
 
@@ -20,6 +21,13 @@ describe('bank withdrawal attempts', () => {
     savePendingBankWithdrawal(attempt)
 
     expect(getPendingBankWithdrawal()).toEqual(attempt)
+  })
+
+  it('reads an attempt saved before other assets could be sold as a BTC one', () => {
+    const { asset: _asset, amount, ...legacy } = attempt
+    localStorage.setItem('pending_bank_withdrawal', JSON.stringify({ ...legacy, amountSats: amount }))
+
+    expect(getPendingBankWithdrawal()).toEqual({ ...legacy, asset: 'BTC', amount })
   })
 
   it('ignores malformed persisted attempts', () => {
